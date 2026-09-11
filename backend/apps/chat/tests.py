@@ -6,7 +6,7 @@ import tempfile
 from unittest.mock import Mock, patch
 
 from django.apps import apps as django_apps
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.test import APIClient
@@ -270,6 +270,7 @@ class ChatApiTests(TestCase):
         self.assertEqual(response.data["emoticon_key"], "mani-0")
         self.assertFalse(MessageAttachment.objects.filter(message_id=response.data["id"]).exists())
 
+    @override_settings(ENDED_TEAM_AUTO_DELETE_ENABLED=True)
     def test_hides_chat_rooms_after_the_seven_day_retention_period(self):
         Team.objects.filter(pk=self.team.pk).update(
             status=Team.Status.ENDED,
@@ -837,6 +838,7 @@ class ChatCleanupSchedulerTests(TestCase):
             self.assertFalse(os.path.exists(image_path))
             self.assertFalse(MessageAttachment.objects.filter(pk=attachment.pk).exists())
 
+    @override_settings(ENDED_TEAM_AUTO_DELETE_ENABLED=True)
     def test_keeps_ended_team_chat_images_until_the_seven_day_retention_expires(self):
         with tempfile.TemporaryDirectory() as media_root, self.settings(MEDIA_ROOT=media_root):
             owner = User.objects.create(username="retention-owner", kakao_id=6100, kakao_nickname="보낸이")
@@ -875,6 +877,7 @@ class ChatCleanupSchedulerTests(TestCase):
             self.assertFalse(Message.objects.filter(pk=message.pk).exists())
             self.assertFalse(os.path.exists(image_path))
 
+    @override_settings(ENDED_TEAM_AUTO_DELETE_ENABLED=True)
     def test_deletes_teams_ended_over_seven_days_ago_and_releases_the_code(self):
         owner = User.objects.create(username="expired-owner", kakao_id=8000, kakao_nickname="관리자")
         expired_team = create_team_with_matching(
@@ -911,6 +914,7 @@ class ChatCleanupSchedulerTests(TestCase):
         )
         self.assertEqual(recreated_team.code, "expired-team")
 
+    @override_settings(ENDED_TEAM_AUTO_DELETE_ENABLED=True)
     def test_keeps_teams_ended_within_seven_days(self):
         owner = User.objects.create(username="recent-owner", kakao_id=9000, kakao_nickname="관리자")
         recent_team = create_team_with_matching(

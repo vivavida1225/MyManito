@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from rest_framework import status
@@ -136,6 +137,7 @@ class ChatMessageView(APIView):
                 "room": {
                     "team_code": room.team.code,
                     "team_status": room.team.status,
+                    "ended_team_auto_delete_enabled": settings.ENDED_TEAM_AUTO_DELETE_ENABLED,
                     "my_anonymous_nickname": room.me.anonymous_nickname,
                 },
                 "messages": MessageSerializer(

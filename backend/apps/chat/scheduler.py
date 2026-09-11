@@ -1,7 +1,9 @@
 import logging
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.realtime.events import publish_user_events_on_commit
@@ -22,14 +24,17 @@ def delete_attachment(attachment):
 
 
 def cleanup_expired_attachments():
-    """진행 중인 팀에서 읽은 지 24시간이 지난 메시지 이미지를 정리한다."""
+    """진행 중에는 읽은 지 24시간, 종료된 팀은 종료 후 7일이 지난 이미지를 정리한다."""
     from apps.teams.models import Team
 
     cutoff = timezone.now() - timedelta(hours=24)
     attachments = list(
         MessageAttachment.objects.select_related("message").filter(
-            message__read_at__lte=cutoff,
-            message__team__status=Team.Status.ACTIVE,
+            Q(message__read_at__lte=cutoff, message__team__status=Team.Status.ACTIVE)
+            | Q(
+                message__team__status=Team.Status.ENDED,
+                message__team__ended_at__lte=timezone.now() - timedelta(days=7),
+            ),
         )
     )
     for attachment in attachments:
@@ -38,8 +43,11 @@ def cleanup_expired_attachments():
 
 
 def cleanup_expired_ended_teams():
-    """종료 후 7일이 지난 팀의 채팅, 이미지, 참여자 정보를 영구 삭제한다."""
+    """자동 삭제가 켜져 있으면 종료 후 7일이 지난 팀과 관련 데이터를 삭제한다."""
     from apps.teams.models import Team
+
+    if not settings.ENDED_TEAM_AUTO_DELETE_ENABLED:
+        return 0
 
     cutoff = timezone.now() - timedelta(days=7)
     team_ids = list(

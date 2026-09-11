@@ -116,6 +116,7 @@ class ScoreEvent(models.Model):
         CHAT_LIKE = "CHAT_LIKE", "좋아요"
         TEAM_VISIT = "TEAM_VISIT", "팀 접속 (이전 정책)"
         SERVICE_ACCESS = "SERVICE_ACCESS", "서비스 접속"
+        MANITO_GUESS_RESULT = "MANITO_GUESS_RESULT", "마니또 맞추기 정답 보상"
         QUIZ_SOLVER_RESULT = "QUIZ_SOLVER_RESULT", "퀴즈 풀이 결과"
         QUIZ_AUTHOR_ADJUSTMENT = "QUIZ_AUTHOR_ADJUSTMENT", "퀴즈 작성자 보상·감점"
 
@@ -136,6 +137,13 @@ class ScoreEvent(models.Model):
         blank=True,
         on_delete=models.CASCADE,
         related_name="score_events",
+    )
+    manito_guess_answer = models.OneToOneField(
+        "quizzes.ManitoGuessAnswer",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="score_event",
     )
     points = models.IntegerField()
     requested_points = models.IntegerField(null=True, blank=True)

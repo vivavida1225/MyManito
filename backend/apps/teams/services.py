@@ -102,7 +102,7 @@ def assign_manitos(participants, reciprocal_ratio):
 @transaction.atomic
 def claim_participant(*, team, user, participant_id):
     """미확인 참여자 한 명을 현재 사용자에게 안전하게 연결한다."""
-    Team.objects.select_for_update().get(pk=team.pk)
+    team = Team.objects.select_for_update().get(pk=team.pk)
 
     existing_claim = (
         Participant.objects.select_for_update()
@@ -136,6 +136,9 @@ def claim_participant(*, team, user, participant_id):
     from apps.quizzes.services import notify_all_claimed_if_ready
 
     notify_all_claimed_if_ready(team)
+    from apps.quizzes.guess_services import notify_manito_guess_participant
+
+    notify_manito_guess_participant(team, participant)
     return participant
 
 
@@ -162,6 +165,7 @@ def get_team_dashboard(team):
         "planned_end_timezone": team.planned_end_timezone,
         "rules": team.rules,
         "total_count": total_count,
+        "ended_team_auto_delete_enabled": settings.ENDED_TEAM_AUTO_DELETE_ENABLED,
         "claimed_count": len(claimed_participants),
         "unclaimed_names": unclaimed_names,
         "claimed_participants": [
@@ -214,6 +218,7 @@ def get_my_teams(user):
                 "reveal_mode": team.reveal_mode,
                 "reveal_status": team.reveal_status,
                 "result_status": result_status,
+                "ended_team_auto_delete_enabled": settings.ENDED_TEAM_AUTO_DELETE_ENABLED,
                 "countdown": get_team_countdown(team),
                 "unread_count": (
                     Message.objects.filter(recipient=participant, read_at__isnull=True).count()
@@ -388,6 +393,10 @@ def release_manual_results(*, team):
 
     locked_team.reveal_status = Team.RevealStatus.MANUAL_RELEASED
     locked_team.save(update_fields=["reveal_status", "updated_at"])
+    from apps.quizzes.guess_services import award_manito_guess_rewards
+
+    award_manito_guess_rewards(locked_team)
+    generate_leaderboard_snapshot(locked_team)
     return locked_team
 
 
@@ -483,18 +492,23 @@ def reset_participant_claim(*, team, participant_id):
 
 @transaction.atomic
 def end_team_and_retain_chat(*, team):
-    """게임을 종료하고 채팅 데이터는 종료 후 7일간 보관한다."""
+    """게임을 종료하고 데이터는 설정된 자동 삭제 정책에 따라 보관한다."""
     locked_team = Team.objects.select_for_update().get(pk=team.pk)
     if locked_team.status == Team.Status.ENDED:
         raise AdminAccessError("이미 종료된 팀입니다.")
 
     from apps.quizzes.services import finalize_for_team_end
 
-    finalize_for_team_end(locked_team, timezone.now())
-    generate_leaderboard_snapshot(locked_team)
+    from apps.quizzes.guess_services import award_manito_guess_rewards, grade_manito_guesses
+
+    ended_at = timezone.now()
+    finalize_for_team_end(locked_team, ended_at)
+    grade_manito_guesses(locked_team, ended_at)
     locked_team.status = Team.Status.ENDED
-    locked_team.ended_at = timezone.now()
+    locked_team.ended_at = ended_at
     locked_team.save(update_fields=["status", "ended_at", "updated_at"])
+    award_manito_guess_rewards(locked_team)
+    generate_leaderboard_snapshot(locked_team)
     publish_user_events_on_commit(
         Participant.objects.filter(team=locked_team, claimed_by__isnull=False).values_list("claimed_by_id", flat=True),
         "chat.rooms.changed",

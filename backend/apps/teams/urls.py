@@ -21,6 +21,7 @@ from .views import (
     TeamResultReleaseView,
     UnclaimedParticipantListView,
 )
+from apps.quizzes.guess_views import AdminManitoGuessView, ManitoGuessAnswerView, ParticipantManitoGuessView
 from apps.quizzes.views import (
     AdminQuizRoundDecisionView,
     AdminQuizRoundReminderView,
@@ -38,6 +39,9 @@ urlpatterns = [
     path("leaderboard/access/", ServiceAccessScoreView.as_view(), name="service-access-score"),
     path("<str:code>/", TeamDetailView.as_view(), name="team-detail"),
     path("<str:code>/leaderboard/", TeamLeaderboardView.as_view(), name="team-leaderboard"),
+    path("<str:code>/manito-guess/", ParticipantManitoGuessView.as_view(), name="manito-guess"),
+    path("<str:code>/manito-guess/answer/", ManitoGuessAnswerView.as_view(), name="manito-guess-answer"),
+    path("<str:code>/admin/manito-guess/", AdminManitoGuessView.as_view(), name="admin-manito-guess"),
     path("<str:code>/quiz/", ParticipantQuizView.as_view(), name="team-quiz"),
     path(
         "<str:code>/quiz/items/<int:item_id>/reference-answer/confirm/",

@@ -51,7 +51,7 @@ onUnmounted(() => window.clearTimeout(secondConfettiTimer));
 </script>
 
 <template>
-  <section class="result-screen flex h-[calc(100dvh-4rem)] overflow-hidden items-center bg-gradient-to-b from-amber-100 via-rose-50 to-sky-100 p-5 text-center">
+  <section class="result-screen flex min-h-[calc(100dvh-4rem)] items-center bg-gradient-to-b from-amber-100 via-rose-50 to-sky-100 p-5 text-center">
     <div v-if="result" class="w-full rounded-3xl bg-white/95 p-6 shadow-xl ring-1 ring-white sm:p-7">
       <p class="text-3xl" aria-hidden="true">🎉</p>
       <h1 class="mt-2 text-2xl font-extrabold text-slate-900">마니또 결과 공개</h1>
@@ -61,6 +61,31 @@ onUnmounted(() => window.clearTimeout(secondConfettiTimer));
         <p class="text-sm font-semibold text-rose-700">나를 챙겨준 마니또는</p>
         <p class="mt-2 text-2xl font-extrabold text-rose-600"><span class="text-3xl">{{ result.cared_for_me }}</span> 님이었습니다!</p>
       </div>
+      <section v-if="result.manito_guesses" class="mt-6 text-left" aria-labelledby="manito-guesses-title">
+        <h2 id="manito-guesses-title" class="text-lg font-extrabold text-slate-900">마니또 맞추기 결과</h2>
+        <div class="mt-3 overflow-hidden rounded-xl border border-rose-100">
+          <table class="w-full table-fixed text-sm">
+            <thead class="bg-rose-50 text-slate-700">
+              <tr>
+                <th scope="col" class="w-1/4 break-words px-2 py-3">참가자</th>
+                <th scope="col" class="w-1/2 break-words px-2 py-3">참가자의 예측</th>
+                <th scope="col" class="w-1/4 break-words px-2 py-3">마니또</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-rose-100 text-slate-700">
+              <tr
+                v-for="guess in result.manito_guesses"
+                :key="guess.participant_id"
+                :class="guess.is_correct === true ? 'bg-green-50' : guess.is_correct === false ? 'bg-red-50' : 'bg-white'"
+              >
+                <th scope="row" class="break-words px-2 py-3 align-top font-semibold">{{ guess.participant_name }}</th>
+                <td class="whitespace-pre-wrap break-words px-2 py-3 align-top">{{ guess.prediction ?? "미제출" }}</td>
+                <td class="break-words px-2 py-3 align-top">{{ guess.manito_name }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
       <p class="mt-8 text-sm leading-6 text-slate-600">
         함께해 주셔서 고마워요!
       </p>

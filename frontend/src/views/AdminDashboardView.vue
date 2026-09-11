@@ -23,6 +23,9 @@ const releaseError = ref("");
 const plannedEndDate = ref("");
 const plannedEndError = ref("");
 const isSavingPlannedEnd = ref(false);
+const manitoGuess = ref(null);
+const manitoGuessError = ref("");
+const isCreatingManitoGuess = ref(false);
 const revealMode = ref("AUTO");
 const revealModeError = ref("");
 const isSavingRevealMode = ref(false);
@@ -111,6 +114,36 @@ async function loadDashboard() {
   } finally {
     isLoading.value = false;
   }
+}
+
+async function loadManitoGuess() {
+  try {
+    const response = await api.get(`/teams/${props.teamCode}/admin/manito-guess/`);
+    manitoGuess.value = response.data;
+    manitoGuessError.value = "";
+  } catch (error) {
+    manitoGuessError.value = error.response?.data?.detail || "마니또 맞추기 현황을 불러오지 못했습니다.";
+  }
+}
+
+async function createManitoGuess() {
+  if (!manitoGuess.value?.can_create || isCreatingManitoGuess.value) return;
+  if (!window.confirm("마니또 맞추기 퀴즈는 게임 중 한 번만 생성할 수 있습니다. 지금 모든 참가자에게 퀴즈를 생성할까요?")) return;
+  isCreatingManitoGuess.value = true;
+  manitoGuessError.value = "";
+  try {
+    const response = await api.post(`/teams/${props.teamCode}/admin/manito-guess/`);
+    manitoGuess.value = response.data;
+  } catch (error) {
+    if (error.response?.status === 409) await loadManitoGuess();
+    manitoGuessError.value = error.response?.data?.detail || "마니또 맞추기 퀴즈를 생성하지 못했습니다.";
+  } finally {
+    isCreatingManitoGuess.value = false;
+  }
+}
+
+function handleQuizChanged(event) {
+  if (!event.detail?.team_code || event.detail.team_code === props.teamCode) loadManitoGuess();
 }
 
 async function updatePlannedEnd(confirmQuizCollision = false) {
@@ -322,8 +355,13 @@ async function releaseManualResults() {
   }
 }
 
-onMounted(loadDashboard);
+onMounted(() => {
+  loadDashboard();
+  loadManitoGuess();
+  window.addEventListener("realtime-quiz-changed", handleQuizChanged);
+});
 onUnmounted(() => {
+  window.removeEventListener("realtime-quiz-changed", handleQuizChanged);
   document.body.style.overflow = previousBodyOverflow;
 });
 </script>
@@ -504,6 +542,30 @@ onUnmounted(() => {
           {{ isSavingRevealMode ? "저장 중..." : "결과 공개 방식 저장" }}
         </button>
       </form>
+
+      <section class="rounded-xl border border-amber-200 bg-amber-50 p-4" aria-labelledby="manito-guess-title">
+        <h2 id="manito-guess-title" class="font-semibold text-slate-900">마니또 맞추기 퀴즈 생성</h2>
+        <p class="mt-2 text-xs leading-5 text-slate-600">이 버튼을 클릭하면, 모든 참여자들에게 '당신이 생각하는 마니또는? ' 내용의 퀴즈가 생성됩니다. 이 버튼은 게임 중 단 한번만 클릭할 수 있으니, 게임 후반부에 신중하게 클릭해 주세요!</p>
+        <div v-if="manitoGuess?.created" class="mt-4 text-sm" role="status">
+          <p class="font-bold text-emerald-700">생성 완료 · {{ manitoGuess.submitted_count }} / {{ manitoGuess.total_count }}명 제출</p>
+          <p class="mt-3 font-semibold text-slate-700">미제출 참가자</p>
+          <ul v-if="manitoGuess.pending_names.length" class="mt-2 flex flex-wrap gap-2">
+            <li v-for="(name, index) in manitoGuess.pending_names" :key="index" class="rounded-lg bg-white px-3 py-1.5 text-slate-700">{{ name }}</li>
+          </ul>
+          <p v-else class="mt-2 text-slate-600">모든 참가자가 답안을 제출했습니다.</p>
+        </div>
+        <button
+          v-else
+          type="button"
+          class="mt-3 w-full rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-semibold text-amber-950 disabled:opacity-50"
+          :disabled="dashboard.status !== 'ACTIVE' || !manitoGuess?.can_create || isCreatingManitoGuess"
+          @click="createManitoGuess"
+        >
+          {{ isCreatingManitoGuess ? "생성 중..." : "마니또 맞추기 퀴즈 생성" }}
+        </button>
+        <p v-if="manitoGuessError" class="mt-2 text-sm text-red-600" role="alert">{{ manitoGuessError }}</p>
+        <button v-if="manitoGuessError" type="button" class="mt-2 text-sm font-bold text-amber-800 underline" @click="loadManitoGuess">현황 다시 불러오기</button>
+      </section>
 
       <button
         type="button"
@@ -699,7 +761,9 @@ onUnmounted(() => {
         <p class="text-sm font-bold text-red-500">되돌릴 수 없는 작업</p>
         <h2 class="mt-1 text-lg font-bold text-slate-900">정말 게임을 종료할까요?</h2>
         <p class="mt-3 text-sm leading-6 text-slate-700">
-          종료 후 채팅 내역과 이미지는 7일간 보관된 뒤 삭제됩니다. 계속하려면 팀 코드
+          <template v-if="dashboard?.ended_team_auto_delete_enabled === true">종료 후 채팅 내역과 이미지는 7일간 보관된 뒤 삭제됩니다.</template>
+          <template v-else>종료 후에도 팀과 채팅 내역은 기한 없이 보관됩니다. 사진은 종료 7일 후 삭제됩니다.</template>
+          계속하려면 팀 코드
           <strong>{{ teamCode }}</strong>를 똑같이 입력하세요.
         </p>
         <input

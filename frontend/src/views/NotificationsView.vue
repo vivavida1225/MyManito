@@ -30,6 +30,7 @@ function notificationIcon(kind) {
     RESULT_AVAILABLE: "🎉",
     TEAM_ANNOUNCEMENT: "📣",
     LOW_SCORE_REVEAL: "🚨",
+    MANITO_GUESS_OPEN: "🔎",
     QUIZ_READY: "🧩",
     QUIZ_REFERENCE_OPEN: "❗",
     QUIZ_SOLVE_OPEN: "🔎",
@@ -81,6 +82,11 @@ async function openNotification(notification) {
 
   if (notification.kind === "RESULT_AVAILABLE") {
     await router.push({ name: "team-reveal", params: { teamCode: notification.team_code } });
+    return;
+  }
+
+  if (notification.kind === "MANITO_GUESS_OPEN" && notification.team_code) {
+    await router.push({ name: "team-quiz", params: { teamCode: notification.team_code }, hash: "#manito-guess" });
     return;
   }
 

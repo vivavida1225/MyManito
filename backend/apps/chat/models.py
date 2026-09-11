@@ -98,6 +98,7 @@ class Notification(models.Model):
         RESULT_AVAILABLE = "RESULT_AVAILABLE", "결과 공개"
         TEAM_ANNOUNCEMENT = "TEAM_ANNOUNCEMENT", "팀 공지"
         LOW_SCORE_REVEAL = "LOW_SCORE_REVEAL", "하위 활동 참여자 공개"
+        MANITO_GUESS_OPEN = "MANITO_GUESS_OPEN", "마니또 맞추기"
         QUIZ_READY = "QUIZ_READY", "퀴즈 활성화 가능"
         QUIZ_REFERENCE_OPEN = "QUIZ_REFERENCE_OPEN", "기준 답안 입력"
         QUIZ_SOLVE_OPEN = "QUIZ_SOLVE_OPEN", "퀴즈 풀이"

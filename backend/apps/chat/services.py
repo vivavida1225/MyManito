@@ -202,7 +202,10 @@ def is_chat_available(team):
     return (
         team.status == Team.Status.ENDED
         and team.ended_at is not None
-        and team.ended_at + timedelta(days=CHAT_RETENTION_DAYS) > timezone.now()
+        and (
+            not settings.ENDED_TEAM_AUTO_DELETE_ENABLED
+            or team.ended_at + timedelta(days=CHAT_RETENTION_DAYS) > timezone.now()
+        )
     )
 
 

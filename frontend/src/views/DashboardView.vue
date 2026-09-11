@@ -139,7 +139,7 @@ onMounted(loadTeams);
       <div v-if="endedTeams.length" class="mt-8">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-bold text-slate-800">종료된 팀</h2>
-          <span class="text-xs font-medium text-slate-400">결과와 채팅은 종료 후 7일간 보관돼요</span>
+          <span class="text-xs font-medium text-slate-400">{{ endedTeams[0]?.ended_team_auto_delete_enabled === true ? "결과와 채팅은 종료 후 7일간 보관돼요" : "결과와 채팅은 기한 없이 보관돼요" }}</span>
         </div>
         <div class="mt-3 space-y-3">
           <RouterLink

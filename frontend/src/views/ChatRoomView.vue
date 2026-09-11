@@ -527,7 +527,8 @@ onUnmounted(() => {
         v-if="!isFeedback && roomInfo?.team_status === 'ENDED'"
         class="rounded-xl bg-amber-100 px-3 py-2 text-center text-xs leading-5 text-amber-900"
       >
-        게임은 종료되었지만, 이 채팅방은 종료 후 7일간 유지돼요. 7일 뒤 채팅 내역과 함께 사라집니다.
+        <template v-if="roomInfo.ended_team_auto_delete_enabled === true">게임은 종료되었지만, 이 채팅방은 종료 후 7일간 유지돼요. 7일 뒤 채팅 내역과 함께 사라집니다.</template>
+        <template v-else>게임은 종료되었지만, 채팅방과 대화는 기한 없이 보관돼요. 사진은 종료 7일 후 삭제됩니다.</template>
       </p>
       <p v-if="!messages.length && !isFetching" class="pt-8 text-center text-sm text-slate-500">
         첫 메시지를 보내 보세요.

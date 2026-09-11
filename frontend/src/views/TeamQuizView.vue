@@ -1,10 +1,17 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
+import { useRoute } from "vue-router";
 
 import api from "../api";
 
 const props = defineProps({ teamCode: { type: String, required: true } });
 
+const route = useRoute();
+const manitoGuess = ref(null);
+const manitoGuessDraft = ref("");
+const manitoGuessError = ref("");
+const isLoadingManitoGuess = ref(false);
+const isSubmittingManitoGuess = ref(false);
 const quiz = ref(null);
 const referenceAnswer = ref("");
 const solutionDraft = ref("");
@@ -34,17 +41,68 @@ function settlementLabel(kind) {
   }[kind] || kind;
 }
 
-async function loadQuiz() {
+async function loadManitoGuess() {
+  isLoadingManitoGuess.value = true;
+  manitoGuessError.value = "";
+  try {
+    const response = await api.get(`/teams/${props.teamCode}/manito-guess/`);
+    // A refresh started before submission must not reopen a submitted answer.
+    if (manitoGuess.value?.submitted_at && !response.data.submitted_at) return;
+    // A realtime refresh must not erase an answer that is still being written.
+    if (response.data.submitted_at) manitoGuessDraft.value = response.data.answer;
+    manitoGuess.value = response.data;
+  } catch (error) {
+    manitoGuessError.value = error.response?.data?.detail || "마니또 맞추기 퀴즈를 불러오지 못했습니다.";
+  } finally {
+    isLoadingManitoGuess.value = false;
+  }
+}
+
+async function submitManitoGuess() {
+  if (!manitoGuess.value?.can_submit || isSubmittingManitoGuess.value) return;
+  if (!manitoGuessDraft.value.trim()) {
+    manitoGuessError.value = "예상하는 마니또의 이름을 입력해 주세요.";
+    return;
+  }
+  if (!window.confirm("제출한 답안은 수정할 수 없습니다. 게임 종료 및 결과 공개 후 답안과 실제 마니또가 모든 참가자에게 공개됩니다. 이 답안으로 제출할까요?")) return;
+  isSubmittingManitoGuess.value = true;
+  manitoGuessError.value = "";
+  try {
+    const response = await api.post(`/teams/${props.teamCode}/manito-guess/answer/`, { answer: manitoGuessDraft.value });
+    manitoGuess.value = response.data;
+    manitoGuessDraft.value = response.data.answer;
+    window.dispatchEvent(new Event("notifications-updated"));
+  } catch (error) {
+    if (error.response?.status === 409) await loadManitoGuess();
+    manitoGuessError.value = error.response?.data?.detail || error.response?.data?.answer?.[0] || "답안을 제출하지 못했습니다.";
+  } finally {
+    isSubmittingManitoGuess.value = false;
+  }
+}
+
+function refreshQuizzes() {
+  loadQuiz();
+  loadManitoGuess();
+}
+
+async function loadQuiz(preserveDrafts = false) {
   isLoading.value = true;
   errorMessage.value = "";
   try {
     const response = await api.get(`/teams/${props.teamCode}/quiz/`);
+    const previousQuiz = quiz.value;
     quiz.value = response.data;
-    referenceAnswer.value = quiz.value.reference_task?.answer || "";
-    solutionDraft.value = quiz.value.solve_task?.draft || "";
-    const savedEvaluationScore = quiz.value.evaluation_task?.score;
-    evaluationScore.value = savedEvaluationScore ?? 3;
-    isEvaluationEditing.value = savedEvaluationScore == null;
+    if (!preserveDrafts || previousQuiz?.reference_task?.item_id !== quiz.value.reference_task?.item_id || quiz.value.reference_task?.confirmed) {
+      referenceAnswer.value = quiz.value.reference_task?.answer || "";
+    }
+    if (!preserveDrafts || previousQuiz?.solve_task?.item_id !== quiz.value.solve_task?.item_id) {
+      solutionDraft.value = quiz.value.solve_task?.draft || "";
+    }
+    if (!preserveDrafts || previousQuiz?.evaluation_task?.item_id !== quiz.value.evaluation_task?.item_id || !isEvaluationEditing.value) {
+      const savedEvaluationScore = quiz.value.evaluation_task?.score;
+      evaluationScore.value = savedEvaluationScore ?? 3;
+      isEvaluationEditing.value = savedEvaluationScore == null;
+    }
   } catch (error) {
     errorMessage.value = error.response?.data?.detail || "비밀 퀴즈를 불러오지 못했습니다.";
   } finally {
@@ -121,12 +179,20 @@ async function confirmEvaluation() {
 }
 
 function handleQuizChanged(event) {
-  if (!event.detail?.team_code || event.detail.team_code === props.teamCode) loadQuiz();
+  if (!event.detail?.team_code || event.detail.team_code === props.teamCode) {
+    loadQuiz(true);
+    loadManitoGuess();
+  }
 }
 
-onMounted(() => {
-  loadQuiz();
+onMounted(async () => {
   window.addEventListener("realtime-quiz-changed", handleQuizChanged);
+  loadQuiz();
+  await loadManitoGuess();
+  if (route.hash === "#manito-guess") {
+    await nextTick();
+    document.getElementById("manito-guess")?.scrollIntoView({ block: "start" });
+  }
 });
 onUnmounted(() => window.removeEventListener("realtime-quiz-changed", handleQuizChanged));
 </script>
@@ -138,8 +204,27 @@ onUnmounted(() => window.removeEventListener("realtime-quiz-changed", handleQuiz
         <p class="text-sm font-bold text-amber-500">{{ teamCode }}</p>
         <h1 class="mt-1 text-2xl font-extrabold text-slate-800">비밀 퀴즈</h1>
       </div>
-      <button class="rounded-xl bg-white px-3 py-2 text-sm font-bold text-slate-600 shadow-sm" :disabled="isLoading" @click="loadQuiz">새로고침</button>
+      <button class="rounded-xl bg-white px-3 py-2 text-sm font-bold text-slate-600 shadow-sm" :disabled="isLoading || isLoadingManitoGuess" @click="refreshQuizzes">새로고침</button>
     </div>
+
+    <article v-if="manitoGuess?.created" id="manito-guess" class="mt-6 scroll-mt-20 rounded-3xl bg-rose-50 p-5 shadow-sm ring-1 ring-rose-200" aria-labelledby="guess-question">
+      <p class="text-sm font-extrabold text-rose-700">마니또 맞추기</p>
+      <h2 id="guess-question" class="mt-2 text-lg font-extrabold text-slate-800">{{ manitoGuess.question }}</h2>
+      <p class="mt-2 text-sm leading-6 text-slate-600">나를 챙겨준 사람을 예상해 보세요. 게임 종료 전 한 번만 제출할 수 있어요.</p>
+      <template v-if="manitoGuess.submitted_at">
+        <p class="mt-4 whitespace-pre-wrap break-words rounded-2xl bg-white p-4 text-sm leading-6 text-slate-800">{{ manitoGuess.answer }}</p>
+        <p class="mt-3 text-sm font-bold text-emerald-700" role="status">제출 완료 · 이 답안은 변경할 수 없어요.</p>
+      </template>
+      <template v-else-if="manitoGuess.can_submit">
+        <label for="manito-guess-answer" class="mt-4 block text-sm font-bold text-slate-700">예상하는 마니또</label>
+        <textarea id="manito-guess-answer" v-model="manitoGuessDraft" rows="3" :disabled="isSubmittingManitoGuess" class="mt-2 w-full rounded-2xl border border-rose-200 bg-white p-4 text-sm leading-6 outline-none focus:ring-4 focus:ring-rose-100 disabled:bg-slate-100" placeholder="나를 챙겨준 사람의 이름을 입력해 주세요." />
+        <p class="mt-2 text-xs leading-5 text-slate-600">제출 후에는 수정할 수 없으며, 결과 공개 후 답안과 실제 마니또가 모든 참가자에게 공개됩니다.</p>
+        <button type="button" class="mt-4 min-h-12 w-full rounded-xl bg-rose-500 px-4 py-3 font-extrabold text-white disabled:opacity-50" :disabled="isSubmittingManitoGuess || !manitoGuessDraft.trim()" @click="submitManitoGuess">{{ isSubmittingManitoGuess ? "제출 중..." : "답안 제출" }}</button>
+      </template>
+      <p v-else class="mt-4 text-sm font-bold text-slate-600">미제출 · 게임이 종료되어 답안을 제출할 수 없어요.</p>
+    </article>
+    <p v-if="manitoGuessError" class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{{ manitoGuessError }}</p>
+    <p v-if="isLoadingManitoGuess && !manitoGuess" class="mt-4 text-sm text-slate-500">마니또 맞추기 퀴즈를 확인하고 있어요...</p>
 
     <p v-if="statusMessage" class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-700" role="status">{{ statusMessage }}</p>
     <p v-if="errorMessage" class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{{ errorMessage }}</p>
@@ -223,7 +308,7 @@ onUnmounted(() => window.removeEventListener("realtime-quiz-changed", handleQuiz
 
       <div v-if="!hasCurrentTask" class="rounded-3xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-100">
         <p class="text-3xl" aria-hidden="true">🌙</p>
-        <h2 class="mt-3 text-lg font-extrabold text-slate-800">지금은 할 퀴즈가 없어요</h2>
+        <h2 class="mt-3 text-lg font-extrabold text-slate-800">지금은 할 비밀 퀴즈가 없어요</h2>
         <p class="mt-2 text-sm leading-6 text-slate-500">새 회차가 시작되거나 평가할 답안이 생기면 알림으로 알려 드릴게요.</p>
       </div>
 
