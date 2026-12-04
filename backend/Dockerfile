@@ -9,6 +9,7 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . ./
+RUN python -c "from apps.quizzes.seed_parser import load_seed_json; assert load_seed_json('apps/quizzes/data/system_questions.json'), 'Empty quiz seed'"
 
 EXPOSE 8000
 

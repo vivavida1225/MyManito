@@ -204,6 +204,25 @@ docker compose up -d --build
 
 Synology 역방향 프록시는 `https://mymanito.wara.synology.me`에서 `http://localhost:8080`으로 연결하고 WebSocket 업그레이드를 활성화하세요. 외부 브라우저는 `wss://mymanito.wara.synology.me/ws/realtime/`에 연결됩니다.
 
+### Windows에서 운영 NAS 배포
+
+프로젝트 루트의 **[deploy-nas.cmd](deploy-nas.cmd)** 를 더블클릭하면 현재 작업 폴더의 앱 코드를 운영 NAS에 배포합니다. 대상은 `taek00@192.168.0.200:1517`의 `/volume2/docker/mymanito`입니다. PC에는 Python 3, Git과 Windows OpenSSH가 필요하고, NAS에는 Python 3, SSH 홈 디렉터리 및 실행 중인 기존 Compose 프로젝트가 필요합니다.
+
+| 실행 방법 | 동작 |
+| --- | --- |
+| `deploy-nas.cmd` 더블클릭 | 처음에는 전용 SSH 키를 만들고 DSM 관리자 인증을 거쳐 등록한 뒤 바로 배포합니다. 등록이 중단되어 NAS가 기존 키를 거부하면 같은 키로 등록을 이어갑니다. 등록된 키로는 암호 입력 없이 배포합니다. |
+| `.\deploy-nas.cmd --setup` | 앱 배포 없이 키와 NAS 도우미를 설치하고 접속을 검사합니다. 첫 등록을 중단했거나 도우미를 업데이트할 때도 사용합니다. |
+| `.\deploy-nas.cmd --check` | 등록된 키로 로그인해 운영 Compose 프로젝트와 PostgreSQL·Redis 상태를 확인합니다. |
+| `.\deploy-nas.cmd --diagnose-key` | 키 등록 뒤 인증이 거절되면 DSM 암호로 접속해 SSH 설정, 등록 경로와 권한을 조회합니다. |
+| `.\deploy-nas.cmd --dry-run` | NAS에 접속하지 않고 PC에서 배포 파일 구성과 크기를 확인합니다. |
+
+**최초 인증**은 열린 콘솔에서 진행합니다. 첫 SSH 접속이면 호스트 키 지문을 확인하고, 요청될 때 DSM 계정 암호를 입력하세요. 등록 과정에서 SSH와 `sudo`가 각각 인증을 요청할 수 있습니다. 암호 없이 사용하는 전용 개인 키는 이 Windows 계정의 `%USERPROFILE%\.ssh\id_ed25519_mymanito_deploy`에 보관합니다. NAS에는 공개 키만 등록하고, 이 키로 실행할 수 있는 SSH 명령을 `check`와 `deploy`로 제한합니다. 이 PC의 배포 권한을 회수하려면 NAS 계정의 `~/.ssh/authorized_keys`에서 해당 `mymanito-deploy` 키 행을 삭제하세요.
+
+- 저장한 미커밋 수정과 Git에서 무시하지 않는 새 앱 소스도 배포됩니다. `backend/apps`, `frontend/src`, `frontend/public` 등 관리 대상은 PC의 내용으로 교체하므로 삭제한 소스도 반영됩니다. 운영 Compose 설정, 프런트·백엔드 `.env`, DB·미디어·정적 파일은 NAS의 것을 사용합니다.
+- NAS에서 먼저 PostgreSQL 덤프를 만들고 `pg_restore --list`로 읽을 수 있는지 검사합니다. 덤프와 이전 소스는 프로젝트의 `.deploy-backups/<배포번호>/`에 누적됩니다.
+- 백엔드와 프런트엔드 이미지를 빌드한 뒤 두 컨테이너를 교체합니다. 이때 백엔드가 기존 시작 명령으로 마이그레이션을 수행합니다. NAS 로컬 웹 포트에서 첫 페이지가 HTTP 200, 인증이 필요한 API가 401을 반환해야 완료로 표시합니다.
+- 빌드가 실패하면 이전 소스와 이미지 태그를 복구합니다. **컨테이너 교체를 시작한 뒤 실패하면** 이미 적용된 마이그레이션이 있을 수 있어 자동 복원하지 않습니다. 콘솔의 백업 경로와 NAS의 `docker compose logs --tail=100 backend frontend`에서 실패 지점을 확인하세요.
+
 ### 서비스 JWT 서명 키 교체
 
 서비스 JWT는 Django 비밀 키와 분리된 `JWT_SIGNING_KEY`로 서명합니다. 운영 환경에서는 이 값이 없으면 백엔드가 시작되지 않습니다. 브라우저를 닫는 것만으로는 로그아웃되지 않으며, 저장된 refresh JWT로 최대 30일 동안 access JWT를 자동 재발급합니다.
