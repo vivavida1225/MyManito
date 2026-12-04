@@ -134,6 +134,54 @@ class ChatApiTests(TestCase):
             json.dumps(caring_for_me_room, ensure_ascii=False, default=str),
         )
 
+    def test_room_detail_identifies_both_directions_at_each_reveal_stage(self):
+        client = APIClient()
+        client.force_authenticate(self.owner)
+        inbound = self.owner_participant.assigned_from.get()
+        ChatProfile.objects.create(owner=inbound, counterpart=self.owner_participant, nickname="방별 밤하늘")
+        inbound_id = make_room_id(self.owner_participant.id, inbound.id)
+        outbound = client.get(f"/api/chat/{self.room_id}/messages/").data["room"]
+        self.assertEqual(outbound.get("relationship_label"), "내가 챙겨줄 사람")
+        self.assertEqual(outbound["counterpart_name"], self.counterpart.display_name)
+        self.assertTrue(outbound["counterpart_claimed"])
+
+        for status, reveal in [
+            (Team.Status.ACTIVE, Team.RevealStatus.AUTO_RELEASED),
+            (Team.Status.ENDED, Team.RevealStatus.MANUAL_PENDING),
+            (Team.Status.ENDED, Team.RevealStatus.AUTO_RELEASED),
+            (Team.Status.ENDED, Team.RevealStatus.MANUAL_RELEASED),
+        ]:
+            with self.subTest(status=status, reveal=reveal):
+                self.team.status = status
+                self.team.reveal_status = reveal
+                self.team.ended_at = timezone.now()
+                self.team.save(update_fields=["status", "reveal_status", "ended_at"])
+                detail = client.get(f"/api/chat/{inbound_id}/messages/").data["room"]
+                listed = next(r for r in client.get("/api/chat/rooms/").data["rooms"] if r["room_id"] == inbound_id)
+                self.assertEqual(detail["relationship_label"], "나를 챙겨주는 마니또")
+                self.assertEqual(detail["counterpart_nickname"], "방별 밤하늘")
+                self.assertFalse(detail["counterpart_claimed"])
+                revealed = status == Team.Status.ENDED and reveal != Team.RevealStatus.MANUAL_PENDING
+                self.assertIs(detail.get("results_released"), revealed)
+                self.assertEqual(detail["counterpart_name"], inbound.display_name if revealed else None)
+                for field in ("relationship_label", "counterpart_name", "counterpart_nickname", "counterpart_claimed"):
+                    self.assertEqual(detail[field], listed[field])
+
+    def test_reciprocal_pair_has_one_outbound_room_in_list_and_detail(self):
+        team = create_team_with_matching(owner=self.owner, validated_data={
+            "code": "reciprocal-chat", "rules": "", "reciprocal_ratio": 100, "is_participating": True,
+            "parsed_participant_names": ["관리자", "상대"],
+        })
+        me = Participant.objects.get(team=team, claimed_by=self.owner)
+        client = APIClient()
+        client.force_authenticate(self.owner)
+        rooms = [room for room in client.get("/api/chat/rooms/").data["rooms"] if room["team_code"] == team.code]
+        self.assertEqual(len(rooms), 1)
+        self.assertEqual(rooms[0]["relationship_label"], "내가 챙겨줄 사람")
+        detail = client.get(f"/api/chat/{rooms[0]['room_id']}/messages/").data["room"]
+        self.assertEqual(detail.get("relationship_label"), rooms[0]["relationship_label"])
+        self.assertEqual(detail["counterpart_name"], me.assigned_to.display_name)
+
     @patch("apps.chat.services.notify_message_recipient")
     def test_send_and_poll_messages_in_an_authorized_room(self, _notify_mock):
         client = APIClient()
@@ -375,9 +423,10 @@ class ChatApiTests(TestCase):
         self.assertEqual(send_response.status_code, 201)
         self.assertEqual(messages_response.status_code, 200)
         self.assertEqual(messages_response.data["messages"][0]["sender_nickname"], "달빛")
+        self.assertEqual(messages_response.data["room"]["counterpart_name"], self.counterpart.display_name)
         self.assertNotIn(
             self.counterpart.display_name,
-            json.dumps(messages_response.data, ensure_ascii=False, default=str),
+            json.dumps(messages_response.data["messages"], ensure_ascii=False, default=str),
         )
 
     @patch("apps.chat.services.notify_message_recipient")
@@ -527,6 +576,25 @@ class ChatApiTests(TestCase):
         self.assertEqual(response.data["marked_count"], 1)
         self.assertFalse(Notification.objects.filter(recipient=self.recipient_user, is_read=False).exists())
         self.assertFalse(Notification.objects.get(pk=other_notification.pk).is_read)
+
+    def test_inbox_open_reads_due_notice_and_rows_outside_the_first_page(self):
+        self.team.planned_end_date = timezone.localdate()
+        self.team.save(update_fields=["planned_end_date"])
+        Notification.objects.bulk_create([
+            Notification(recipient=self.recipient_user, team=self.team, kind=Notification.Kind.TEAM_ANNOUNCEMENT, title="팀 소식")
+            for _ in range(51)
+        ])
+        client = APIClient()
+        client.force_authenticate(self.recipient_user)
+
+        opened = client.post("/api/notifications/read-all/")
+        inbox = client.get("/api/notifications/").data
+
+        self.assertEqual(opened.data["marked_count"], 52)
+        self.assertEqual(inbox["unread_count"], 0)
+        self.assertEqual(len(inbox["notifications"]), 50)
+        self.assertTrue(all(row["is_read"] for row in inbox["notifications"]))
+        self.assertEqual(client.post("/api/notifications/read-all/").data["marked_count"], 0)
 
     def test_clears_only_my_notifications(self):
         Notification.objects.create(

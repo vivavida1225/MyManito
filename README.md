@@ -163,7 +163,7 @@ Copy-Item frontend/.env.example frontend/.env
 | `frontend/.env` | `VITE_FIREBASE_*`, `VITE_FIREBASE_VAPID_KEY` | Android Chrome FCM용 Firebase 웹 공개 설정과 VAPID 공개 키 |
 | `frontend/.env` | `VITE_IOS_WEB_PUSH_VAPID_PUBLIC_KEY` | iOS VAPID 비공개 키와 쌍인 공개 키 |
 
-카카오 개발자 콘솔에서 `talk_message` 동의 항목과 등록된 Redirect URI를 함께 설정해야 메시지 알림을 받을 수 있습니다.
+첫 로그인은 프로필과 이메일 권한을 요청합니다. 사용자가 알림 설정에서 카카오톡 알림을 켜면 `talk_message`를 추가로 요청합니다. 카카오 개발자 콘솔에서 이 항목의 동의 단계를 **이용 중 동의**로 설정하고 Redirect URI를 등록해 주세요. [카카오 동의 단계 안내](https://developers.kakao.com/docs/ko/kakaologin/utilize)
 
 ### 기기 푸시 알림 설정 (Android · iPhone/iPad)
 

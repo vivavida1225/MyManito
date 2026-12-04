@@ -41,7 +41,7 @@ def fetch_kakao_profile(access_token):
 
 
 def fetch_kakao_scopes(access_token):
-    """동의된 권한 ID만 추려 반환한다. talk_message 필수 동의 검증에 사용한다."""
+    """사용 중이며 동의한 권한 ID를 반환해 필수 로그인 권한과 선택한 메시지 권한을 확인한다."""
     response = _request_kakao_json(
         "GET",
         KAKAO_SCOPES_URL,

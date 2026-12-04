@@ -1,0 +1,2566 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MyManito UI·UX 점검 보드</title>
+    <link rel="stylesheet" href="board.css" />
+  </head>
+  <body>
+    <a class="skip" href="#journeys">여정으로 이동</a>
+    <header class="bar">
+      <div class="wrap">
+        <a href="#top" class="brand">MyManito 디자인 리뷰</a>
+        <nav aria-label="보드 탐색">
+          <a href="#journeys">여정</a><a href="#measure">동선 측정</a><a href="#references">비교 출처</a
+          ><a href="#test">테스트 대본</a><a href="follow-up/index.html">수정 후 검증</a>
+        </nav>
+      </div>
+    </header>
+    <main id="top">
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="meta">2026.11.30 · 모바일 웹 · 전문가 과업 점검</p>
+            <h1>MyManito<br />UI·UX 점검 보드</h1>
+            <p class="lead">
+              두 익명 채팅방의 제목은 같았고, 기준 답안 알림은 다른 문제를 먼저 보여줬습니다. 참여와 운영을
+              직접 따라가며 <strong>77개 화면</strong>에 동작과 개선 기준을 붙였습니다.
+            </p>
+          </div>
+          <div>
+            <h3>우선 검토할 세 가지</h3>
+            <ol class="priorities">
+              <li><a href="#room-identity">보내기 전 두 채팅방을 구별하기</a></li>
+              <li><a href="#notice-target">알림이 요청한 답안으로 바로 가기</a></li>
+              <li><a href="#draft-state">마감에 제출될 문구 확인하기</a></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <section class="major" id="journeys">
+          <h2>사용자 여정</h2>
+          <p>
+            관심 있는 여정을 선택하세요. 각 화면을 누르면 원본 크기로 열립니다. <b>높음</b>은 과업 중단·상대
+            혼동·비가역 제출 위험, <b>중간</b>은 반복 탐색·상태 해석 비용, <b>낮음</b>은 일반 동선 밖의
+            문제입니다. <b>유지</b>는 직접 조작에서 유효했던 설계입니다.
+          </p>
+          <nav class="chips" aria-label="여정 목록">
+            <a href="#join">첫 방문과 팀 참여</a><a href="#chat">재방문과 익명 채팅</a
+            ><a href="#alerts">알림과 설정</a><a href="#quiz">비밀 퀴즈와 마니또 맞추기</a
+            ><a href="#rank">경쟁과 결과 공개</a><a href="#admin">운영과 참여 역할 전환</a>
+          </nav>
+        </section>
+        <section class="journey" id="join">
+          <div class="sectionhead">
+            <div>
+              <div class="kicker">사용자 여정 1 / 6</div>
+              <h2>첫 방문과 팀 참여</h2>
+            </div>
+            <p>
+              첫 참여는 완료했다. 이름 재확인은 유용했고 로그인 실패와 키보드 조작에는 복구 경로가 부족했다.
+            </p>
+          </div>
+          <p class="question">내 이름과 대화 상대를 확인한 채 첫 메시지까지 갈 수 있을까?</p>
+          <div class="tray">
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/03-join.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="초대 코드 입력 원본 보기"
+                ><img loading="lazy" src="screens/03-join.png" alt="초대 코드 입력"
+              /></a>
+              <figcaption><span class="origin">MyManito · 03 · 390×844</span>초대 코드 입력</figcaption>
+            </figure>
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/07-confirm.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="이름 재확인 · 취소 가능 원본 보기"
+                ><img loading="lazy" src="screens/07-confirm.png" alt="이름 재확인 · 취소 가능"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 07 · 390×844</span>이름 재확인 · 취소 가능
+              </figcaption>
+            </figure>
+            <figure class="isref">
+              <a
+                class="shot"
+                href="references/discord-live.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="Discord · 초대 대상과 별명의 공개 범위 원본 보기"
+                ><img
+                  loading="lazy"
+                  src="references/discord-live.png"
+                  alt="Discord · 초대 대상과 별명의 공개 범위"
+              /></a>
+              <figcaption>
+                <span class="origin">공개 실서비스 직접 캡처 · 390×844 · 2026-11-30</span>Discord · 초대
+                대상과 별명의 공개 범위
+              </figcaption>
+            </figure>
+            <figure class="isref">
+              <a
+                class="shot"
+                href="references/kahoot-live.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="Kahoot! · 게임 PIN으로 참여 원본 보기"
+                ><img loading="lazy" src="references/kahoot-live.png" alt="Kahoot! · 게임 PIN으로 참여"
+              /></a>
+              <figcaption>
+                <span class="origin">공개 실서비스 직접 캡처 · 390×844 · 2026-11-30</span>Kahoot! · 게임
+                PIN으로 참여
+              </figcaption>
+            </figure>
+          </div>
+          <p class="compare-note">
+            Discord의 공개 초대는 들어갈 서버 이름과 다른 회원에게 보이는 별명을 입력 전에 밝힌다. Kahoot!의
+            공개 참여 화면은 PIN과 참여 버튼을 묶는다. MyManito의 코드 입력도 간결하다. 이름 재확인은 오선택
+            방지에 기여하고, 별명이 누구에게 보이는지 알려주는 시점은 첫 채팅방까지 늦춰져 있다.
+          </p>
+          <article class="finding" id="login-choice">
+            <div>
+              <span class="level lv-high">높음</span>
+              <h3>선택 권한을 나중에 정하려 하면 로그인 시작 화면으로 돌아간다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　로그인 직전 “동의하지 않아도 로그인은 가능”하다고 적혀 있다. 그러나 확인란을
+                체크할 때까지 로그인 버튼은 비활성이고, “나중에 할게요”를 누르면 첫 화면으로 되돌아갔다. 다시
+                시작해도 같은 안내가 열렸다. 실제 권한 요청은 다음 카카오 화면에서 이뤄진다.
+              </p>
+              <p>
+                <b>개선 방향</b>　알림 안내와 실제 권한 선택을 명확히 구분하고, 나중에 알림을 설정하려는
+                사람도 로그인 단계로 진행할 수 있게 한다.
+              </p>
+              <p>
+                <b>검증 기준</b>　첫 방문자가 알림을 미루고도 시작 화면으로 되돌아가지 않고 로그인으로
+                진행한다. 카카오에서 동의하지 않았을 때의 최종 결과는 실계정으로 확인한다.
+              </p>
+              <p class="evidence">
+                <a href="screens/01-login.png" target="_blank" rel="noopener">로그인 시작 · 카카오 버튼</a>
+                <a href="screens/76-consent.png" target="_blank" rel="noopener"
+                  >로그인 전 알림 권한 안내와 필수 확인란</a
+                >
+                <a href="screens/77-later.png" target="_blank" rel="noopener"
+                  >나중에 할게요 선택 후 시작 화면</a
+                >
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="login-recover">
+            <div>
+              <span class="level lv-high">높음</span>
+              <h3>로그인 오류 화면에서 다시 시작할 수 없다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　인증 코드가 없는 콜백에 들어가면 “다시 시도해 주세요”가 뜨지만 화면에 링크와
+                버튼이 0개다. 처음 들어온 사용자는 브라우저 기록에 의존한다.
+              </p>
+              <p>
+                <b>개선 방향</b>　로그인 시작 화면으로 가는 버튼을 오류 문구 바로 아래 둔다. 초대 링크에서
+                왔다면 재로그인 후 원래 목적지를 이어 준다.
+              </p>
+              <p>
+                <b>검증 기준</b>　콜백 오류로 새 탭을 열어 화면 안의 행동 하나로 로그인 시작점에 도착한다.
+              </p>
+              <p class="evidence">
+                <a href="screens/02-callback.png" target="_blank" rel="noopener"
+                  >인증 코드 누락 · 다시 시도 경로 없음</a
+                >
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="claim-focus">
+            <div>
+              <span class="level lv-high">높음</span>
+              <h3>이름 확인창이 떠도 키보드 초점은 뒤에 남는다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　솔을 눌러 확인창을 열었을 때 초점은 뒤의 이름 버튼에 남았다. Tab을 한 번 누르면
+                모달 밖의 다른 참가자 이름으로 이동했다.
+              </p>
+              <p>
+                <b>개선 방향</b>　창이 열리면 “다시 선택할게요”로 초점을 보내고, Tab 순환과 닫은 뒤 초점
+                복귀를 구현한다.
+              </p>
+              <p>
+                <b>검증 기준</b>　Tab과 Shift+Tab으로 확인창 밖 이름을 선택할 수 없고, 취소 시 원래 이름으로
+                돌아간다.
+              </p>
+              <p class="evidence">
+                <a href="screens/06-names.png" target="_blank" rel="noopener">닉네임과 일치하는 이름 추천</a>
+                <a href="screens/07-confirm.png" target="_blank" rel="noopener">이름 재확인 · 취소 가능</a>
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="claim-safety">
+            <div>
+              <span class="level lv-keep">유지</span>
+              <h3>관계가 걸린 선택에는 한 번 더 확인할 근거가 있다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　추천 이름과 다른 이름을 구분하고 선택한 이름을 확인창에 반복한다. 취소 후 재선택,
+                배정 확인, 첫 메시지 전송까지 이어졌다.
+              </p>
+              <p>
+                <b>개선 방향</b>　이름 재확인을 유지하고 복구 안내에 운영자가 연결을 해제할 수 있다는 정보를
+                보탠다.
+              </p>
+              <p>
+                <b>검증 기준</b>　오선택 시 확정 전 되돌릴 수 있고, 확정 후에는 누구에게 요청할지 설명할 수
+                있다.
+              </p>
+              <p class="evidence">
+                <a href="screens/07-confirm.png" target="_blank" rel="noopener">이름 재확인 · 취소 가능</a>
+                <a href="screens/08-joined.png" target="_blank" rel="noopener">배정 결과와 팀 홈 연결</a>
+                <a href="screens/09-firstchat.png" target="_blank" rel="noopener">첫 메시지 전송 완료</a>
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="empty-route">
+            <div>
+              <span class="level">낮음</span>
+              <h3>배정 전용 주소가 제목 한 줄에서 끝난다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　팀 참여 직후 배정 카드는 정상이다. 별도 assignment 주소에는 “내 마니또” 제목만
+                뜬다. 라우터 밖에서 이 주소로 연결하는 프런트 링크는 찾지 못했다.
+              </p>
+              <p><b>개선 방향</b>　공유되거나 저장된 주소도 팀 홈의 실제 배정 안내로 이어 준다.</p>
+              <p><b>검증 기준</b>　직접 진입과 새로고침에서 배정 정보 또는 다음 행동을 볼 수 있다.</p>
+              <p class="evidence">
+                <a href="screens/08-joined.png" target="_blank" rel="noopener">배정 결과와 팀 홈 연결</a>
+                <a href="screens/20-assignment-route.png" target="_blank" rel="noopener"
+                  >별도 배정 주소 · 제목만 표시</a
+                >
+              </p>
+            </div>
+          </article>
+          <details>
+            <summary>여정 순서대로 화면 14개 보기</summary>
+            <div class="gallery">
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/01-login.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="로그인 시작 · 카카오 버튼 원본 보기"
+                  ><img loading="lazy" src="screens/01-login.png" alt="로그인 시작 · 카카오 버튼"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 01 · 390×844</span>로그인 시작 · 카카오 버튼
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/76-consent.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="로그인 전 알림 권한 안내와 필수 확인란 원본 보기"
+                  ><img
+                    loading="lazy"
+                    src="screens/76-consent.png"
+                    alt="로그인 전 알림 권한 안내와 필수 확인란"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 76 · 390×844</span>로그인 전 알림 권한 안내와 필수 확인란
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/77-later.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="나중에 할게요 선택 후 시작 화면 원본 보기"
+                  ><img loading="lazy" src="screens/77-later.png" alt="나중에 할게요 선택 후 시작 화면"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 77 · 390×844</span>나중에 할게요 선택 후 시작 화면
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/02-callback.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="인증 코드 누락 · 다시 시도 경로 없음 원본 보기"
+                  ><img
+                    loading="lazy"
+                    src="screens/02-callback.png"
+                    alt="인증 코드 누락 · 다시 시도 경로 없음"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 02 · 390×844</span>인증 코드 누락 · 다시 시도 경로 없음
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/78-kakao-cancel.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="카카오 취소 콜백의 복귀 안내 원본 보기"
+                  ><img loading="lazy" src="screens/78-kakao-cancel.png" alt="카카오 취소 콜백의 복귀 안내"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 78 · 390×844</span>카카오 취소 콜백의 복귀 안내
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/05-empty.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="첫 방문 · 팀이 없는 계정 원본 보기"
+                  ><img loading="lazy" src="screens/05-empty.png" alt="첫 방문 · 팀이 없는 계정"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 05 · 390×844</span>첫 방문 · 팀이 없는 계정
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/03-join.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="초대 코드 입력 원본 보기"
+                  ><img loading="lazy" src="screens/03-join.png" alt="초대 코드 입력"
+                /></a>
+                <figcaption><span class="origin">MyManito · 03 · 390×844</span>초대 코드 입력</figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/65-invalid.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="존재하지 않는 팀 코드 오류 원본 보기"
+                  ><img loading="lazy" src="screens/65-invalid.png" alt="존재하지 않는 팀 코드 오류"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 65 · 390×844</span>존재하지 않는 팀 코드 오류
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/04-claim-route.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="팀 지정 링크 · 규칙 동의 원본 보기"
+                  ><img loading="lazy" src="screens/04-claim-route.png" alt="팀 지정 링크 · 규칙 동의"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 04 · 390×844</span>팀 지정 링크 · 규칙 동의
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/06-names.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="닉네임과 일치하는 이름 추천 원본 보기"
+                  ><img loading="lazy" src="screens/06-names.png" alt="닉네임과 일치하는 이름 추천"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 06 · 390×844</span>닉네임과 일치하는 이름 추천
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/07-confirm.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="이름 재확인 · 취소 가능 원본 보기"
+                  ><img loading="lazy" src="screens/07-confirm.png" alt="이름 재확인 · 취소 가능"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 07 · 390×844</span>이름 재확인 · 취소 가능
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/08-joined.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="배정 결과와 팀 홈 연결 원본 보기"
+                  ><img loading="lazy" src="screens/08-joined.png" alt="배정 결과와 팀 홈 연결"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 08 · 390×844</span>배정 결과와 팀 홈 연결
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/09-firstchat.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="첫 메시지 전송 완료 원본 보기"
+                  ><img loading="lazy" src="screens/09-firstchat.png" alt="첫 메시지 전송 완료"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 09 · 390×844</span>첫 메시지 전송 완료
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/20-assignment-route.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="별도 배정 주소 · 제목만 표시 원본 보기"
+                  ><img
+                    loading="lazy"
+                    src="screens/20-assignment-route.png"
+                    alt="별도 배정 주소 · 제목만 표시"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 20 · 390×844</span>별도 배정 주소 · 제목만 표시
+                </figcaption>
+              </figure>
+            </div>
+          </details>
+        </section>
+        <section class="journey" id="chat">
+          <div class="sectionhead">
+            <div>
+              <div class="kicker">사용자 여정 2 / 6</div>
+              <h2>재방문과 익명 채팅</h2>
+            </div>
+            <p>
+              텍스트·사진·이모티콘과 재전송은 동작했다. 방 안에서는 정반대인 두 관계가 같은 이름으로 표시됐다.
+            </p>
+          </div>
+          <p class="question">처음 보는 방에서도 보내기 직전에 상대를 확인할 수 있을까?</p>
+          <div class="tray">
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/56-outbound.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="내가 챙기는 하늘과의 방 원본 보기"
+                ><img loading="lazy" src="screens/56-outbound.png" alt="내가 챙기는 하늘과의 방"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 56 · 390×844</span>내가 챙기는 하늘과의 방
+              </figcaption>
+            </figure>
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/57-inbound.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="나를 챙기는 사람과의 방 원본 보기"
+                ><img loading="lazy" src="screens/57-inbound.png" alt="나를 챙기는 사람과의 방"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 57 · 390×844</span>나를 챙기는 사람과의 방
+              </figcaption>
+            </figure>
+            <figure class="isref">
+              <a
+                class="shot"
+                href="references/whatsapp.webp"
+                target="_blank"
+                rel="noopener"
+                aria-label="WhatsApp · 안 읽은 대화 찾기 원본 보기"
+                ><img loading="lazy" src="references/whatsapp.webp" alt="WhatsApp · 안 읽은 대화 찾기"
+              /></a>
+              <figcaption>
+                <span class="origin">Meta 공식 모바일 UI · 2024-04</span>WhatsApp · 안 읽은 대화 찾기
+              </figcaption>
+            </figure>
+            <figure class="isref">
+              <a
+                class="shot"
+                href="references/instagram.jpg"
+                target="_blank"
+                rel="noopener"
+                aria-label="Instagram · 대화와 스티커 선택 원본 보기"
+                ><img loading="lazy" src="references/instagram.jpg" alt="Instagram · 대화와 스티커 선택"
+              /></a>
+              <figcaption>
+                <span class="origin">Meta 공식 모바일 화면 · 2025-02</span>Instagram · 대화와 스티커 선택
+              </figcaption>
+            </figure>
+          </div>
+          <p class="compare-note">
+            WhatsApp은 채팅 목록 상단에 안 읽은 대화를 찾는 필터를 두고, Instagram은 대화 입력과 스티커 선택을
+            분리한다. MyManito의 목록은 관계 방향을 먼저 나눠 익명 게임에 맞지만, 방에 들어오면 그 관계 이름이
+            사라진다. 팀 하나에 방이 둘뿐인 경우에도 헤더의 관계 표기는 유효하다.
+          </p>
+          <article class="finding" id="room-identity">
+            <div>
+              <span class="level lv-high">높음</span>
+              <h3>서로 반대인 두 방의 헤더가 같다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　보라가 하늘에게 보내는 방과 자신을 챙겨주는 사람에게 보내는 방의 제목·팀 코드가
+                같았다. 빈 방에서는 과거 대화로도 구별하기 어렵다. 상대를 잘못 고를 가능성은 사용자 테스트로
+                확인할 사항이다.
+              </p>
+              <p>
+                <b>개선 방향</b>　목록의 관계 이름을 대화 헤더에도 유지한다. 챙겨주는 상대는 실명, 나를 챙기는
+                상대는 허용된 익명 별명으로 표시한다.
+              </p>
+              <p>
+                <b>검증 기준</b>　두 방과 직접 링크를 임의 순서로 열어도 이전 화면 없이 관계를 말할 수 있고,
+                공개 전 익명 상대의 실명은 노출되지 않는다.
+              </p>
+              <p class="evidence">
+                <a href="screens/12-list.png" target="_blank" rel="noopener"
+                  >관계 방향으로 나눈 전체 채팅 목록</a
+                >
+                <a href="screens/56-outbound.png" target="_blank" rel="noopener">내가 챙기는 하늘과의 방</a>
+                <a href="screens/57-inbound.png" target="_blank" rel="noopener">나를 챙기는 사람과의 방</a>
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="return">
+            <div>
+              <span class="level lv-high">높음</span>
+              <h3>채팅 목록으로 간다는 버튼의 도착지가 진입 경로에 따라 달라진다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　같은 방의 뒤로 버튼이 목록에서 들어가면 목록, 팀 홈에서는 팀 홈, 알림에서는
+                알림함으로 갔다. 빈 탭의 직접 링크에서는 about:blank로 나갔다. 피드백방에서는 알림 설정으로
+                돌아왔다.
+              </p>
+              <p>
+                <b>개선 방향</b>　이전 화면으로 돌아가는 동작에는 “뒤로”라는 이름을 쓰고, 앱 내부 이력이 없는
+                직접 진입에는 채팅 목록을 복귀 경로로 둔다.
+              </p>
+              <p><b>검증 기준</b>　목록·팀 홈·알림·새 탭·피드백방에서 표시 이름과 실제 목적지가 일치한다.</p>
+              <p class="evidence">
+                <a href="screens/21-feedback.png" target="_blank" rel="noopener">개발자 피드백 대화</a>
+                <a href="screens/23-return-team.png" target="_blank" rel="noopener"
+                  >채팅 뒤로 가기 · 팀 홈 도착</a
+                >
+                <a href="screens/24-text.png" target="_blank" rel="noopener">익명 답장 전송</a>
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="reach">
+            <div>
+              <span class="level lv-medium">중간</span>
+              <h3>팀 홈에서 두 번째 방은 첫 화면 아래에 있다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　390×844에서 랭킹은 y=300, 퀴즈는 408, 두 방은 770과 854에서 시작했다.
+                360×740에서는 두 방 모두 스크롤이 필요했다. 다섯 팀의 채팅 목록에서도 받은 메시지 행은
+                y=716이었다.
+              </p>
+              <p>
+                <b>개선 방향</b>　재방문 시 답장할 대화와 관계 이름을 팀 홈 상단에서 바로 열 수 있게 한다. 안
+                읽음이 없을 때는 기존 두 관계 구분을 유지한다.
+              </p>
+              <p>
+                <b>검증 기준</b>　360×740·390×844에서 안 읽은 방은 첫 화면에서 한 번 눌러 열고, 잘못된 방에서
+                되돌아오는 경우를 대본으로 비교한다.
+              </p>
+              <p class="evidence">
+                <a href="screens/10-dashboard.png" target="_blank" rel="noopener">다중 팀 대시보드</a>
+                <a href="screens/11-home.png" target="_blank" rel="noopener"
+                  >팀 홈 · 랭킹과 규칙이 채팅보다 위</a
+                >
+                <a href="screens/12-list.png" target="_blank" rel="noopener"
+                  >관계 방향으로 나눈 전체 채팅 목록</a
+                >
+                <a href="screens/51-home-360.png" target="_blank" rel="noopener"
+                  >모바일 360×740 · 팀 홈 첫 화면</a
+                >
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="list-error">
+            <div>
+              <span class="level lv-medium">중간</span>
+              <h3>목록 조회 실패가 “참여 중인 채팅방이 없어요”로도 표시된다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　방이 있는 계정에서 첫 목록 조회를 실패시켰더니 빈 상태와 오류가 함께 떴다.
+                새로고침 한 번으로 원래 방들이 돌아왔다.
+              </p>
+              <p>
+                <b>개선 방향</b>　조회 성공 후 0개일 때만 빈 상태를 표시한다. 일시 오류에는 데이터가
+                사라졌다는 인상을 주지 않는 안내와 재시도를 둔다.
+              </p>
+              <p>
+                <b>검증 기준</b>　같은 계정으로 로딩·실패·성공·실제 0개를 만들어 상태 안내가 하나씩만 나오는지
+                확인한다.
+              </p>
+              <p class="evidence">
+                <a href="screens/68-loading.png" target="_blank" rel="noopener">조회 응답 대기 중인 상태</a>
+                <a href="screens/66-list-error.png" target="_blank" rel="noopener"
+                  >채팅방 조회 실패와 빈 상태 동시 노출</a
+                >
+                <a href="screens/67-list-recovered.png" target="_blank" rel="noopener"
+                  >새로고침 후 실제 방 목록 회복</a
+                >
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="message-retry">
+            <div>
+              <span class="level lv-keep">유지</span>
+              <h3>전송 실패를 해당 말풍선에서 복구할 수 있다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　격리한 연결을 끊었을 때 실패한 문구가 말풍선에 남고 재전송 버튼이 나타났다.
+                재연결 후 같은 버튼으로 전송을 마쳤다. 이모티콘은 선택 즉시 전송됐고 사진은 첨부 후 전송을
+                눌렀다.
+              </p>
+              <p>
+                <b>개선 방향</b>　말풍선 재시도를 유지한다. 스티커 패널의 즉시 전송을 처음 쓰는 사람도
+                예상하는지는 별도 확인한다.
+              </p>
+              <p>
+                <b>검증 기준</b>　실패했던 같은 문구가 한 건만 전송되며 스티커·사진의 전송 시점을 사용자가
+                각각 설명할 수 있다.
+              </p>
+              <p class="evidence">
+                <a href="screens/25-sticker.png" target="_blank" rel="noopener">이모티콘 선택 패널</a>
+                <a href="screens/26-media.png" target="_blank" rel="noopener">이모티콘과 첨부 이미지 전송</a>
+                <a href="screens/59-failure.png" target="_blank" rel="noopener"
+                  >실시간 연결 실패 · 말풍선 재전송</a
+                >
+                <a href="screens/60-retry.png" target="_blank" rel="noopener">재연결 후 재전송 완료</a>
+              </p>
+            </div>
+          </article>
+          <details>
+            <summary>여정 순서대로 화면 19개 보기</summary>
+            <div class="gallery">
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/10-dashboard.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="다중 팀 대시보드 원본 보기"
+                  ><img loading="lazy" src="screens/10-dashboard.png" alt="다중 팀 대시보드"
+                /></a>
+                <figcaption><span class="origin">MyManito · 10 · 390×844</span>다중 팀 대시보드</figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/11-home.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="팀 홈 · 랭킹과 규칙이 채팅보다 위 원본 보기"
+                  ><img loading="lazy" src="screens/11-home.png" alt="팀 홈 · 랭킹과 규칙이 채팅보다 위"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 11 · 390×844</span>팀 홈 · 랭킹과 규칙이 채팅보다 위
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/12-list.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="관계 방향으로 나눈 전체 채팅 목록 원본 보기"
+                  ><img loading="lazy" src="screens/12-list.png" alt="관계 방향으로 나눈 전체 채팅 목록"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 12 · 390×844</span>관계 방향으로 나눈 전체 채팅 목록
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/22-chat.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="첫 채팅 진입 · 이 방의 프로필 설정 원본 보기"
+                  ><img loading="lazy" src="screens/22-chat.png" alt="첫 채팅 진입 · 이 방의 프로필 설정"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 22 · 390×844</span>첫 채팅 진입 · 이 방의 프로필 설정
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/24-text.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="익명 답장 전송 원본 보기"
+                  ><img loading="lazy" src="screens/24-text.png" alt="익명 답장 전송"
+                /></a>
+                <figcaption><span class="origin">MyManito · 24 · 390×844</span>익명 답장 전송</figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/25-sticker.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="이모티콘 선택 패널 원본 보기"
+                  ><img loading="lazy" src="screens/25-sticker.png" alt="이모티콘 선택 패널"
+                /></a>
+                <figcaption><span class="origin">MyManito · 25 · 390×844</span>이모티콘 선택 패널</figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/26-media.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="이모티콘과 첨부 이미지 전송 원본 보기"
+                  ><img loading="lazy" src="screens/26-media.png" alt="이모티콘과 첨부 이미지 전송"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 26 · 390×844</span>이모티콘과 첨부 이미지 전송
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/27-like.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="좋아요 후 다음 가능 시간 원본 보기"
+                  ><img loading="lazy" src="screens/27-like.png" alt="좋아요 후 다음 가능 시간"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 27 · 390×844</span>좋아요 후 다음 가능 시간
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/28-other-room.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="다른 관계에서 첫 프로필 설정 원본 보기"
+                  ><img loading="lazy" src="screens/28-other-room.png" alt="다른 관계에서 첫 프로필 설정"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 28 · 390×844</span>다른 관계에서 첫 프로필 설정
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/56-outbound.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="내가 챙기는 하늘과의 방 원본 보기"
+                  ><img loading="lazy" src="screens/56-outbound.png" alt="내가 챙기는 하늘과의 방"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 56 · 390×844</span>내가 챙기는 하늘과의 방
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/57-inbound.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="나를 챙기는 사람과의 방 원본 보기"
+                  ><img loading="lazy" src="screens/57-inbound.png" alt="나를 챙기는 사람과의 방"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 57 · 390×844</span>나를 챙기는 사람과의 방
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/23-return-team.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="채팅 뒤로 가기 · 팀 홈 도착 원본 보기"
+                  ><img loading="lazy" src="screens/23-return-team.png" alt="채팅 뒤로 가기 · 팀 홈 도착"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 23 · 390×844</span>채팅 뒤로 가기 · 팀 홈 도착
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/58-short.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="높이 480px로 줄인 채팅 입력 영역 원본 보기"
+                  ><img loading="lazy" src="screens/58-short.png" alt="높이 480px로 줄인 채팅 입력 영역"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 58 · 390×480</span>높이 480px로 줄인 채팅 입력 영역
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/59-failure.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="실시간 연결 실패 · 말풍선 재전송 원본 보기"
+                  ><img loading="lazy" src="screens/59-failure.png" alt="실시간 연결 실패 · 말풍선 재전송"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 59 · 1440×900</span>실시간 연결 실패 · 말풍선 재전송
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/60-retry.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="재연결 후 재전송 완료 원본 보기"
+                  ><img loading="lazy" src="screens/60-retry.png" alt="재연결 후 재전송 완료"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 60 · 1440×900</span>재연결 후 재전송 완료
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/64-redirect-chat.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="팀 채팅 주소에서 전체 목록으로 이동 원본 보기"
+                  ><img
+                    loading="lazy"
+                    src="screens/64-redirect-chat.png"
+                    alt="팀 채팅 주소에서 전체 목록으로 이동"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 64 · 390×844</span>팀 채팅 주소에서 전체 목록으로 이동
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/68-loading.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="조회 응답 대기 중인 상태 원본 보기"
+                  ><img loading="lazy" src="screens/68-loading.png" alt="조회 응답 대기 중인 상태"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 68 · 390×844</span>조회 응답 대기 중인 상태
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/66-list-error.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="채팅방 조회 실패와 빈 상태 동시 노출 원본 보기"
+                  ><img
+                    loading="lazy"
+                    src="screens/66-list-error.png"
+                    alt="채팅방 조회 실패와 빈 상태 동시 노출"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 66 · 390×844</span>채팅방 조회 실패와 빈 상태 동시 노출
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/67-list-recovered.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="새로고침 후 실제 방 목록 회복 원본 보기"
+                  ><img
+                    loading="lazy"
+                    src="screens/67-list-recovered.png"
+                    alt="새로고침 후 실제 방 목록 회복"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 67 · 390×844</span>새로고침 후 실제 방 목록 회복
+                </figcaption>
+              </figure>
+            </div>
+          </details>
+        </section>
+        <section class="journey" id="alerts">
+          <div class="sectionhead">
+            <div>
+              <div class="kicker">사용자 여정 3 / 6</div>
+              <h2>알림과 설정</h2>
+            </div>
+            <p>
+              메시지 알림은 해당 방을 열었다. 일반 퀴즈 알림은 목적지와 뒤로 가기 경로 모두에서 차이가 있었다.
+            </p>
+          </div>
+          <p class="question">알림이 약속한 작업에 바로 도착하고 다시 받은 편지로 돌아갈 수 있을까?</p>
+          <div class="tray">
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/13-inbox.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="메시지·기준 답안·맞추기 알림 원본 보기"
+                ><img loading="lazy" src="screens/13-inbox.png" alt="메시지·기준 답안·맞추기 알림"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 13 · 390×844</span>메시지·기준 답안·맞추기 알림
+              </figcaption>
+            </figure>
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/29-inbox-quiz.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="기준 답안 알림을 눌러 도착한 첫 화면 원본 보기"
+                ><img
+                  loading="lazy"
+                  src="screens/29-inbox-quiz.png"
+                  alt="기준 답안 알림을 눌러 도착한 첫 화면"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 29 · 390×844</span>기준 답안 알림을 눌러 도착한 첫 화면
+              </figcaption>
+            </figure>
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/30-quiz-back.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="알림에서 연 퀴즈의 뒤로 가기 결과 원본 보기"
+                ><img loading="lazy" src="screens/30-quiz-back.png" alt="알림에서 연 퀴즈의 뒤로 가기 결과"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 30 · 390×844</span>알림에서 연 퀴즈의 뒤로 가기 결과
+              </figcaption>
+            </figure>
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/33-guess-in.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="맞추기 알림으로 전용 카드 진입 원본 보기"
+                ><img loading="lazy" src="screens/33-guess-in.png" alt="맞추기 알림으로 전용 카드 진입"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 33 · 390×844</span>맞추기 알림으로 전용 카드 진입
+              </figcaption>
+            </figure>
+          </div>
+          <p class="compare-note">
+            동일 앱 안에서 대조했다. 마니또 맞추기 알림은 해당 카드로 스크롤한다. 기준 답안 알림으로 들어가면
+            다른 퀴즈의 1회 제출 버튼이 먼저 보였고, 브라우저 뒤로 가기는 팀 홈을 거쳤다.
+          </p>
+          <article class="finding" id="notice-target">
+            <div>
+              <span class="level lv-high">높음</span>
+              <h3>기준 답안 알림이 1회성 마니또 맞추기를 먼저 보여준다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　두 작업이 열린 팀에서 기준 답안 알림을 눌렀다. 첫 폼은 예상 마니또의 이름, 다음
+                폼이 나에 관한 기준 답안이었다. 뒤로 한 번 누르면 알림함이 아닌 팀 홈이었다. 잘못된 제출까지
+                일어나는지는 미측정이다.
+              </p>
+              <p>
+                <b>개선 방향</b>　알림 종류별로 해당 회차·과업 카드에 직접 이동하고 제목에 초점을 둔다. 중간
+                팀 홈을 방문 기록에 넣지 않는다.
+              </p>
+              <p>
+                <b>검증 기준</b>　기준 답안·풀이·평가·맞추기 각각의 알림에서 첫 작업 제목이 알림과 같고 뒤로
+                한 번이면 알림함이다.
+              </p>
+              <p class="evidence">
+                <a href="screens/13-inbox.png" target="_blank" rel="noopener">메시지·기준 답안·맞추기 알림</a>
+                <a href="screens/29-inbox-quiz.png" target="_blank" rel="noopener"
+                  >기준 답안 알림을 눌러 도착한 첫 화면</a
+                >
+                <a href="screens/30-quiz-back.png" target="_blank" rel="noopener"
+                  >알림에서 연 퀴즈의 뒤로 가기 결과</a
+                >
+                <a href="screens/33-guess-in.png" target="_blank" rel="noopener"
+                  >맞추기 알림으로 전용 카드 진입</a
+                >
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="alert-label">
+            <div>
+              <span class="level lv-medium">중간</span>
+              <h3>서로 다른 세 알림 신호가 같은 상단에 모인다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　권한 미동의 가이드의 느낌표, 알림함의 안 읽은 수, 퀴즈 할 일 애니메이션이 나란히
+                보였다. 톱니는 알림 설정을 연다. 네 개의 아이콘 링크는 각각 36px 너비였다.
+              </p>
+              <p>
+                <b>개선 방향</b>　읽지 않은 항목과 해야 할 일을 글자나 목록 그룹으로 구분하고, 권한 설정
+                안내는 설정 화면에서도 곧장 찾을 수 있게 한다.
+              </p>
+              <p>
+                <b>검증 기준</b>　처음 온 사용자가 메시지 확인·권한 변경·퀴즈 작업에서 서로 다른 첫 목적지를
+                선택하는지 관찰한다.
+              </p>
+              <p class="evidence">
+                <a href="screens/13-inbox.png" target="_blank" rel="noopener">메시지·기준 답안·맞추기 알림</a>
+                <a href="screens/14-help.png" target="_blank" rel="noopener">참여자 도움말</a>
+                <a href="screens/15-settings.png" target="_blank" rel="noopener">알림 설정 · 플랫폼 선택</a>
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="permission">
+            <div>
+              <span class="level lv-keep">유지</span>
+              <h3>권한 거절과 플랫폼별 설치 조건을 설명한다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　브라우저 권한을 거부 상태로 둔 뒤 알림 켜기를 누르면 브라우저 설정에서 허용하라는
+                안내가 나타났다. iPhone 탭을 선택하면 홈 화면 설치 절차가 보였다.
+              </p>
+              <p>
+                <b>개선 방향</b>　플랫폼별 안내와 카카오 나와의 채팅 설명을 유지한다. 설치·수신·딥링크의
+                마지막 단계는 실기기로 검증한다.
+              </p>
+              <p>
+                <b>검증 기준</b>　권한 거절 상태에서 다음 조치를 찾고, 실기기 허용 후 알림을 눌러 올바른 방에
+                도착한다.
+              </p>
+              <p class="evidence">
+                <a href="screens/53-deny.png" target="_blank" rel="noopener">브라우저 권한 거부 후 안내</a>
+                <a href="screens/54-ios.png" target="_blank" rel="noopener">iPhone 홈 화면 웹앱 설치 안내</a>
+                <a href="screens/21-feedback.png" target="_blank" rel="noopener">개발자 피드백 대화</a>
+              </p>
+            </div>
+          </article>
+          <details>
+            <summary>여정 순서대로 화면 10개 보기</summary>
+            <div class="gallery">
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/13-inbox.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="메시지·기준 답안·맞추기 알림 원본 보기"
+                  ><img loading="lazy" src="screens/13-inbox.png" alt="메시지·기준 답안·맞추기 알림"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 13 · 390×844</span>메시지·기준 답안·맞추기 알림
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/29-inbox-quiz.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="기준 답안 알림을 눌러 도착한 첫 화면 원본 보기"
+                  ><img
+                    loading="lazy"
+                    src="screens/29-inbox-quiz.png"
+                    alt="기준 답안 알림을 눌러 도착한 첫 화면"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 29 · 390×844</span>기준 답안 알림을 눌러 도착한 첫 화면
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/30-quiz-back.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="알림에서 연 퀴즈의 뒤로 가기 결과 원본 보기"
+                  ><img loading="lazy" src="screens/30-quiz-back.png" alt="알림에서 연 퀴즈의 뒤로 가기 결과"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 30 · 390×844</span>알림에서 연 퀴즈의 뒤로 가기 결과
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/33-guess-in.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="맞추기 알림으로 전용 카드 진입 원본 보기"
+                  ><img loading="lazy" src="screens/33-guess-in.png" alt="맞추기 알림으로 전용 카드 진입"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 33 · 390×844</span>맞추기 알림으로 전용 카드 진입
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/14-help.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="참여자 도움말 원본 보기"
+                  ><img loading="lazy" src="screens/14-help.png" alt="참여자 도움말"
+                /></a>
+                <figcaption><span class="origin">MyManito · 14 · 390×844</span>참여자 도움말</figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/69-help-admin.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="운영자 가이드 탭 원본 보기"
+                  ><img loading="lazy" src="screens/69-help-admin.png" alt="운영자 가이드 탭"
+                /></a>
+                <figcaption><span class="origin">MyManito · 69 · 390×844</span>운영자 가이드 탭</figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/15-settings.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="알림 설정 · 플랫폼 선택 원본 보기"
+                  ><img loading="lazy" src="screens/15-settings.png" alt="알림 설정 · 플랫폼 선택"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 15 · 390×844</span>알림 설정 · 플랫폼 선택
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/53-deny.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="브라우저 권한 거부 후 안내 원본 보기"
+                  ><img loading="lazy" src="screens/53-deny.png" alt="브라우저 권한 거부 후 안내"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 53 · 390×844</span>브라우저 권한 거부 후 안내
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/54-ios.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="iPhone 홈 화면 웹앱 설치 안내 원본 보기"
+                  ><img loading="lazy" src="screens/54-ios.png" alt="iPhone 홈 화면 웹앱 설치 안내"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 54 · 390×844</span>iPhone 홈 화면 웹앱 설치 안내
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/21-feedback.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="개발자 피드백 대화 원본 보기"
+                  ><img loading="lazy" src="screens/21-feedback.png" alt="개발자 피드백 대화"
+                /></a>
+                <figcaption><span class="origin">MyManito · 21 · 390×844</span>개발자 피드백 대화</figcaption>
+              </figure>
+            </div>
+          </details>
+        </section>
+        <section class="journey" id="quiz">
+          <div class="sectionhead">
+            <div>
+              <div class="kicker">사용자 여정 4 / 6</div>
+              <h2>비밀 퀴즈와 마니또 맞추기</h2>
+            </div>
+            <p>
+              기준 답안 확정, 4→5점 평가 수정, 1회 제출, 마감 자동 제출을 재현했다. 저장 후 복귀와 할 일
+              유무를 알리는 문구에 개선 여지가 있다.
+            </p>
+          </div>
+          <p class="question">무엇을 저장했고 언제 확정되며, 누가 읽는지 설명할 수 있을까?</p>
+          <div class="tray">
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/36-reopen.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="재방문 후에도 남은 풀이 원본 보기"
+                ><img loading="lazy" src="screens/36-reopen.png" alt="재방문 후에도 남은 풀이"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 36 · 390×844</span>재방문 후에도 남은 풀이
+              </figcaption>
+            </figure>
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/61-auto-submit.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="마감 처리 후 평가자가 본 풀이 원본 보기"
+                ><img loading="lazy" src="screens/61-auto-submit.png" alt="마감 처리 후 평가자가 본 풀이"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 61 · 390×844</span>마감 처리 후 평가자가 본 풀이
+              </figcaption>
+            </figure>
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/71-guess-only.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="미제출 맞추기와 빈 상태가 함께 보임 원본 보기"
+                ><img
+                  loading="lazy"
+                  src="screens/71-guess-only.png"
+                  alt="미제출 맞추기와 빈 상태가 함께 보임"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 71 · 390×844</span>미제출 맞추기와 빈 상태가 함께 보임
+              </figcaption>
+            </figure>
+            <figure class="isref">
+              <a
+                class="shot"
+                href="references/kahoot.webp"
+                target="_blank"
+                rel="noopener"
+                aria-label="Kahoot! · 참여 식별과 문제 풀이 원본 보기"
+                ><img loading="lazy" src="references/kahoot.webp" alt="Kahoot! · 참여 식별과 문제 풀이"
+              /></a>
+              <figcaption>
+                <span class="origin">Kahoot! 공식 과제 플레이 화면 · 2026-11 갱신 문서</span>Kahoot! · 참여
+                식별과 문제 풀이
+              </figcaption>
+            </figure>
+          </div>
+          <p class="compare-note">
+            Kahoot!의 과제 화면은 응답할 질문과 답 행동이 한 화면에 묶여 있다. MyManito의 풀이는 마지막 유효
+            답안을 기한에 자동 제출하므로, 마감 전 수정 가능 여부와 저장 상태가 다음 방문에도 읽혀야 한다.
+          </p>
+          <article class="finding" id="draft-state">
+            <div>
+              <span class="level lv-high">높음</span>
+              <h3>임시 저장된 풀이가 마감 시 제출된다는 단서가 부족하다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　“책방”을 저장하면 일시 안내가 뜬다. 재방문하면 같은 글은 남지만 최근 저장 여부와
+                자동 제출 설명은 보이지 않았다. 로컬 마감 경계를 넘기자 실제로 상대의 평가 화면에 “책방”이
+                제출됐다.
+              </p>
+              <p>
+                <b>개선 방향</b>　입력창 가까이에 마지막 저장 상태와 “마감 때 이 답안이 제출돼요”를 표시하고,
+                수정 후 저장 전 상태도 구별한다.
+              </p>
+              <p>
+                <b>검증 기준</b>　저장→재방문→수정→마감을 거쳐 사용자가 제출될 문구를 예측하고 평가자가 보는
+                답과 일치한다.
+              </p>
+              <p class="evidence">
+                <a href="screens/18-solve.png" target="_blank" rel="noopener">상대에 관한 풀이 · 저장 전</a>
+                <a href="screens/35-draft.png" target="_blank" rel="noopener">임시 저장 직후 · 완료 메시지</a>
+                <a href="screens/36-reopen.png" target="_blank" rel="noopener">재방문 후에도 남은 풀이</a>
+                <a href="screens/61-auto-submit.png" target="_blank" rel="noopener"
+                  >마감 처리 후 평가자가 본 풀이</a
+                >
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="guess-empty">
+            <div>
+              <span class="level lv-medium">중간</span>
+              <h3>제출할 문제가 있는데 같은 화면이 할 일이 없다고 안내한다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　운영자가 일회성 맞추기를 생성하고 정기 회차가 없는 상태에서, 참여자에게 예상
+                마니또 입력창과 “지금은 할 비밀 퀴즈가 없어요”가 함께 표시됐다.
+              </p>
+              <p>
+                <b>개선 방향</b>　정기 회차 전용 빈 상태를 “진행 중인 정기 회차가 없어요”로 명확히 하거나,
+                모든 유형에 남은 과업이 없을 때 통합 빈 상태를 표시한다.
+              </p>
+              <p>
+                <b>검증 기준</b>　맞추기만 열림·정기 회차만 열림·둘 다 열림·둘 다 없음에서 할 일 설명이 실제
+                버튼과 일치한다.
+              </p>
+              <p class="evidence">
+                <a href="screens/70-admin-guess.png" target="_blank" rel="noopener"
+                  >1회성 맞추기 생성 후 제출 현황</a
+                >
+                <a href="screens/71-guess-only.png" target="_blank" rel="noopener"
+                  >미제출 맞추기와 빈 상태가 함께 보임</a
+                >
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="contrast">
+            <div>
+              <span class="level lv-medium">중간</span>
+              <h3>활성 제출 버튼의 흰 글자가 배경과 충분히 구별되지 않는다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　계산 스타일 기준 16px 굵은 흰 글자의 하늘색 임시 저장 버튼은 2.77∶1, 분홍색 답안
+                제출은 3.67∶1이었다. 기준 답안 도움말은 20×20px였다.
+              </p>
+              <p>
+                <b>개선 방향</b>　활성 버튼의 글자색·배경 조합을 조정해 4.5∶1 이상으로 만든다. 작은 도움말은
+                보이는 아이콘보다 넓은 터치 영역을 준다.
+              </p>
+              <p>
+                <b>검증 기준</b>　활성·초점·비활성 상태를 각각 확인한다. 활성 버튼 대비를 재측정하고 도움말의
+                실제 영역과 인접 간격을 함께 확인한다.
+              </p>
+              <p class="evidence">
+                <a href="screens/18-solve.png" target="_blank" rel="noopener">상대에 관한 풀이 · 저장 전</a>
+                <a href="screens/17-quiz.png" target="_blank" rel="noopener">세 가지 작업이 열린 퀴즈 화면</a>
+                <a href="screens/52-large.png" target="_blank" rel="noopener"
+                  >기본 글자 크기 200% · 360px 화면</a
+                >
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="quiz-commit">
+            <div>
+              <span class="level lv-keep">유지</span>
+              <h3>변경할 수 없는 답과 다시 평가할 수 있는 점수를 구별한다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　기준 답안과 맞추기는 제출 전 확인을 거치고 완료 후 수정 불가를 표시했다. 평가
+                점수는 저장된 4점을 5점으로 수정했고 마감 전 수정 가능하다고 안내했다.
+              </p>
+              <p>
+                <b>개선 방향</b>　이 상태 문구를 유지하고 모든 퀴즈에 현재 역할·대상·마감을 같은 순서로
+                적는다.
+              </p>
+              <p><b>검증 기준</b>　참가자가 세 답안의 작성자와 수정 가능 시점을 자신의 말로 구별한다.</p>
+              <p class="evidence">
+                <a href="screens/31-ref-saved.png" target="_blank" rel="noopener">기준 답안 확정·수정 불가</a>
+                <a href="screens/32-eval.png" target="_blank" rel="noopener">평가 점수 수정 후 5점 저장</a>
+                <a href="screens/34-guess-done.png" target="_blank" rel="noopener"
+                  >마니또 예상 답안 1회 제출 완료</a
+                >
+              </p>
+            </div>
+          </article>
+          <details>
+            <summary>여정 순서대로 화면 11개 보기</summary>
+            <div class="gallery">
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/17-quiz.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="세 가지 작업이 열린 퀴즈 화면 원본 보기"
+                  ><img loading="lazy" src="screens/17-quiz.png" alt="세 가지 작업이 열린 퀴즈 화면"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 17 · 390×844</span>세 가지 작업이 열린 퀴즈 화면
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/18-solve.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="상대에 관한 풀이 · 저장 전 원본 보기"
+                  ><img loading="lazy" src="screens/18-solve.png" alt="상대에 관한 풀이 · 저장 전"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 18 · 390×844</span>상대에 관한 풀이 · 저장 전
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/31-ref-saved.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="기준 답안 확정·수정 불가 원본 보기"
+                  ><img loading="lazy" src="screens/31-ref-saved.png" alt="기준 답안 확정·수정 불가"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 31 · 390×844</span>기준 답안 확정·수정 불가
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/32-eval.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="평가 점수 수정 후 5점 저장 원본 보기"
+                  ><img loading="lazy" src="screens/32-eval.png" alt="평가 점수 수정 후 5점 저장"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 32 · 390×844</span>평가 점수 수정 후 5점 저장
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/33-guess-in.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="맞추기 알림으로 전용 카드 진입 원본 보기"
+                  ><img loading="lazy" src="screens/33-guess-in.png" alt="맞추기 알림으로 전용 카드 진입"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 33 · 390×844</span>맞추기 알림으로 전용 카드 진입
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/34-guess-done.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="마니또 예상 답안 1회 제출 완료 원본 보기"
+                  ><img loading="lazy" src="screens/34-guess-done.png" alt="마니또 예상 답안 1회 제출 완료"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 34 · 390×844</span>마니또 예상 답안 1회 제출 완료
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/35-draft.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="임시 저장 직후 · 완료 메시지 원본 보기"
+                  ><img loading="lazy" src="screens/35-draft.png" alt="임시 저장 직후 · 완료 메시지"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 35 · 390×844</span>임시 저장 직후 · 완료 메시지
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/36-reopen.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="재방문 후에도 남은 풀이 원본 보기"
+                  ><img loading="lazy" src="screens/36-reopen.png" alt="재방문 후에도 남은 풀이"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 36 · 390×844</span>재방문 후에도 남은 풀이
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/61-auto-submit.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="마감 처리 후 평가자가 본 풀이 원본 보기"
+                  ><img loading="lazy" src="screens/61-auto-submit.png" alt="마감 처리 후 평가자가 본 풀이"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 61 · 390×844</span>마감 처리 후 평가자가 본 풀이
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/70-admin-guess.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="1회성 맞추기 생성 후 제출 현황 원본 보기"
+                  ><img loading="lazy" src="screens/70-admin-guess.png" alt="1회성 맞추기 생성 후 제출 현황"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 70 · 390×844</span>1회성 맞추기 생성 후 제출 현황
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/71-guess-only.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="미제출 맞추기와 빈 상태가 함께 보임 원본 보기"
+                  ><img
+                    loading="lazy"
+                    src="screens/71-guess-only.png"
+                    alt="미제출 맞추기와 빈 상태가 함께 보임"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 71 · 390×844</span>미제출 맞추기와 빈 상태가 함께 보임
+                </figcaption>
+              </figure>
+            </div>
+          </details>
+        </section>
+        <section class="journey" id="rank">
+          <div class="sectionhead">
+            <div>
+              <div class="kicker">사용자 여정 5 / 6</div>
+              <h2>경쟁과 결과 공개</h2>
+            </div>
+            <p>
+              진행 중의 별명과 결과 공개 이후의 실명 전환은 분명했다. 정확한 내 점수를 확인하려면 순위표에서
+              다시 나가야 했다.
+            </p>
+          </div>
+          <p class="question">내 활동이 순위에 언제 반영되고 정체가 언제 공개되는지 알 수 있을까?</p>
+          <div class="tray">
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/23-return-team.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="채팅 뒤로 가기 · 팀 홈 도착 원본 보기"
+                ><img loading="lazy" src="screens/23-return-team.png" alt="채팅 뒤로 가기 · 팀 홈 도착"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 23 · 390×844</span>채팅 뒤로 가기 · 팀 홈 도착
+              </figcaption>
+            </figure>
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/62-rank-after.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="활동 후 순위표 재진입 원본 보기"
+                ><img loading="lazy" src="screens/62-rank-after.png" alt="활동 후 순위표 재진입"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 62 · 390×844</span>활동 후 순위표 재진입
+              </figcaption>
+            </figure>
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/48-final-rank.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="공개 후 실명·별명·최종 점수 원본 보기"
+                ><img loading="lazy" src="screens/48-final-rank.png" alt="공개 후 실명·별명·최종 점수"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 48 · 390×844</span>공개 후 실명·별명·최종 점수
+              </figcaption>
+            </figure>
+            <figure class="isref">
+              <a
+                class="shot"
+                href="references/duolingo.webp"
+                target="_blank"
+                rel="noopener"
+                aria-label="Duolingo · 리그의 내 순위와 점수 원본 보기"
+                ><img loading="lazy" src="references/duolingo.webp" alt="Duolingo · 리그의 내 순위와 점수"
+              /></a>
+              <figcaption>
+                <span class="origin">Duolingo 공식 모바일 개편 화면 · 2026</span>Duolingo · 리그의 내 순위와
+                점수
+              </figcaption>
+            </figure>
+          </div>
+          <p class="compare-note">
+            Duolingo의 Sapphire League 화면은 한 행에 순위·사람·XP를 모은다. MyManito는 참가자별 점수 공개
+            시점이 정해져 있다. 비교에서 가져올 요소는 내 행의 식별성과 정보 위치이고, 타인 점수 공개는 게임
+            규칙을 따른다.
+          </p>
+          <article class="finding" id="rank-score">
+            <div>
+              <span class="level lv-medium">중간</span>
+              <h3>팀 홈에는 있는 내 점수가 순위표에서는 사라진다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　활동 후 팀 홈의 “1위/50점”을 눌렀다. 순위표에는 내 별명·“나”·마지막 갱신과 3시간
+                주기가 있고 내 점수는 표시되지 않았다. 최종 순위표에는 모든 실명·점수가 나왔다.
+              </p>
+              <p>
+                <b>개선 방향</b>　내 현재 점수와 순위 갱신 시각을 순위표 안에서 함께 제공한다. 공개 전 타인
+                점수는 계속 숨긴다.
+              </p>
+              <p>
+                <b>검증 기준</b>　팀 홈과 순위표 양쪽에서 내 점수를 확인하고, 점수가 올라도 순위가 언제
+                바뀌는지 설명할 수 있다.
+              </p>
+              <p class="evidence">
+                <a href="screens/30-quiz-back.png" target="_blank" rel="noopener"
+                  >알림에서 연 퀴즈의 뒤로 가기 결과</a
+                >
+                <a href="screens/62-rank-after.png" target="_blank" rel="noopener">활동 후 순위표 재진입</a>
+                <a href="screens/48-final-rank.png" target="_blank" rel="noopener"
+                  >공개 후 실명·별명·최종 점수</a
+                >
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="guess-results">
+            <div>
+              <span class="level lv-medium">중간</span>
+              <h3>맞추기 표에서 정오답 판정이 행 배경색에 의존한다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　360px 결과표는 참가자·예측·실제 마니또를 표시한다. 제출한 정답 행은 녹색, 미제출
+                행은 흰색이다. 이 화면에는 오답 사례와 정답 여부를 읽어 주는 텍스트 열이 없다. 긴 이름은 좁은 열에서 여러 줄로
+                꺾였다.
+              </p>
+              <p>
+                <b>개선 방향</b>　예측 옆에 “정답”, “오답”, “미제출”을 텍스트로 표시하고 작은 화면의 열 너비를
+                조정한다.
+              </p>
+              <p>
+                <b>검증 기준</b>　색을 가리거나 화면을 음성으로 읽어도 결과를 판별하며 가장 긴 이름의 행도
+                누구의 예측인지 따라갈 수 있다.
+              </p>
+              <p class="evidence">
+                <a href="screens/63-guess-result.png" target="_blank" rel="noopener"
+                  >360px · 맞추기 결과와 긴 이름</a
+                >
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="release-boundary">
+            <div>
+              <span class="level lv-keep">유지</span>
+              <h3>관리자 공개 대기 화면에 할 수 있는 일이 남아 있다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　대기 중에는 신원을 숨기고 익명 리더보드로 연결했다. 운영자의 공개 확정 후 같은
+                참가자에게 실명이 나타났다. 자동 공개 팀은 종료 직후 결과를 열 수 있었다.
+              </p>
+              <p><b>개선 방향</b>　대기 안내·익명 순위표 링크·공개 후 결과의 단계 구분을 유지한다.</p>
+              <p>
+                <b>검증 기준</b>　자동·관리자 공개 두 팀에서 동일 참가자에게 보이는 실명 시점이 설정과
+                일치한다.
+              </p>
+              <p class="evidence">
+                <a href="screens/19-manual.png" target="_blank" rel="noopener">종료 후 관리자 공개 대기</a>
+                <a href="screens/47-auto-result.png" target="_blank" rel="noopener">자동 공개 팀의 결과</a>
+                <a href="screens/49-release.png" target="_blank" rel="noopener">수동 공개 직전 운영자 확인</a>
+                <a href="screens/50-manual-released.png" target="_blank" rel="noopener"
+                  >수동 공개 후 참가자 결과</a
+                >
+              </p>
+            </div>
+          </article>
+          <details>
+            <summary>여정 순서대로 화면 8개 보기</summary>
+            <div class="gallery">
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/16-rank.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="진행 중 익명 순위 원본 보기"
+                  ><img loading="lazy" src="screens/16-rank.png" alt="진행 중 익명 순위"
+                /></a>
+                <figcaption><span class="origin">MyManito · 16 · 390×844</span>진행 중 익명 순위</figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/62-rank-after.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="활동 후 순위표 재진입 원본 보기"
+                  ><img loading="lazy" src="screens/62-rank-after.png" alt="활동 후 순위표 재진입"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 62 · 390×844</span>활동 후 순위표 재진입
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/19-manual.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="종료 후 관리자 공개 대기 원본 보기"
+                  ><img loading="lazy" src="screens/19-manual.png" alt="종료 후 관리자 공개 대기"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 19 · 390×844</span>종료 후 관리자 공개 대기
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/47-auto-result.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="자동 공개 팀의 결과 원본 보기"
+                  ><img loading="lazy" src="screens/47-auto-result.png" alt="자동 공개 팀의 결과"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 47 · 390×844</span>자동 공개 팀의 결과
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/48-final-rank.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="공개 후 실명·별명·최종 점수 원본 보기"
+                  ><img loading="lazy" src="screens/48-final-rank.png" alt="공개 후 실명·별명·최종 점수"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 48 · 390×844</span>공개 후 실명·별명·최종 점수
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/49-release.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="수동 공개 직전 운영자 확인 원본 보기"
+                  ><img loading="lazy" src="screens/49-release.png" alt="수동 공개 직전 운영자 확인"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 49 · 390×844</span>수동 공개 직전 운영자 확인
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/50-manual-released.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="수동 공개 후 참가자 결과 원본 보기"
+                  ><img loading="lazy" src="screens/50-manual-released.png" alt="수동 공개 후 참가자 결과"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 50 · 390×844</span>수동 공개 후 참가자 결과
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/63-guess-result.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="360px · 맞추기 결과와 긴 이름 원본 보기"
+                  ><img loading="lazy" src="screens/63-guess-result.png" alt="360px · 맞추기 결과와 긴 이름"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 63 · 360×740</span>360px · 맞추기 결과와 긴 이름
+                </figcaption>
+              </figure>
+            </div>
+          </details>
+        </section>
+        <section class="journey" id="admin">
+          <div class="sectionhead">
+            <div>
+              <div class="kicker">사용자 여정 6 / 6</div>
+              <h2>운영과 참여 역할 전환</h2>
+            </div>
+            <p>
+              참여 겸임 팀 생성, 오선택 해제, 퀴즈 활성화, 종료 및 공개를 수행했다. 같은 팀의 플레이·관리
+              진입점이 서로 다른 높이에 있었다.
+            </p>
+          </div>
+          <p class="question">운영자가 자기 팀에서 놀다가 실수 없이 관리자로 전환할 수 있을까?</p>
+          <div class="tray">
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/72-admin-dash.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="운영 겸임 계정의 플레이 카드 원본 보기"
+                ><img loading="lazy" src="screens/72-admin-dash.png" alt="운영 겸임 계정의 플레이 카드"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 72 · 390×844</span>운영 겸임 계정의 플레이 카드
+              </figcaption>
+            </figure>
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/73-owner-entries.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="같은 팀의 관리 카드 원본 보기"
+                ><img loading="lazy" src="screens/73-owner-entries.png" alt="같은 팀의 관리 카드"
+              /></a>
+              <figcaption><span class="origin">MyManito · 73 · 390×844</span>같은 팀의 관리 카드</figcaption>
+            </figure>
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/46-end-confirm.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="종료 직전 · 잘못 입력한 코드 차단 원본 보기"
+                ><img loading="lazy" src="screens/46-end-confirm.png" alt="종료 직전 · 잘못 입력한 코드 차단"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 46 · 390×844</span>종료 직전 · 잘못 입력한 코드 차단
+              </figcaption>
+            </figure>
+            <figure class=" ">
+              <a
+                class="shot"
+                href="screens/49-release.png"
+                target="_blank"
+                rel="noopener"
+                aria-label="수동 공개 직전 운영자 확인 원본 보기"
+                ><img loading="lazy" src="screens/49-release.png" alt="수동 공개 직전 운영자 확인"
+              /></a>
+              <figcaption>
+                <span class="origin">MyManito · 49 · 390×844</span>수동 공개 직전 운영자 확인
+              </figcaption>
+            </figure>
+          </div>
+          <p class="compare-note">
+            같은 운영자 계정으로 비교했다. 플레이 카드와 관리 카드는 색과 문구로 나뉘지만, 세 개 팀이 진행
+            중인 상태에서 같은 팀의 두 진입점은 y=464와 942였다. 종료와 공개의 두 확인창은 결과의 영향을
+            설명하는 방식이 다르다.
+          </p>
+          <article class="finding" id="admin-role">
+            <div>
+              <span class="level lv-medium">중간</span>
+              <h3>내가 만든 팀 카드에서 바로 운영 메뉴를 찾기 어렵다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　상단 “내가 만든 마니또 팀”은 참여자 홈으로 갔다. 운영 메뉴는 별도 관리자 팀
+                목록에 있었고 같은 팀 관리 카드는 390×844 첫 화면 밖이었다.
+              </p>
+              <p>
+                <b>개선 방향</b>　참여 겸임 시 같은 팀 카드 안에 “플레이”와 “팀 관리” 목적지를 명시한다. 다른
+                참가자의 매칭 정보는 기존 공개 규칙을 따른다.
+              </p>
+              <p>
+                <b>검증 기준</b>　팀 1개·여러 개, 운영 전용·참여 겸임 계정에서 첫 클릭이 의도한 역할로 간다.
+              </p>
+              <p class="evidence">
+                <a href="screens/72-admin-dash.png" target="_blank" rel="noopener"
+                  >운영 겸임 계정의 플레이 카드</a
+                >
+                <a href="screens/73-owner-entries.png" target="_blank" rel="noopener">같은 팀의 관리 카드</a>
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="end-scope">
+            <div>
+              <span class="level lv-medium">중간</span>
+              <h3>되돌릴 수 없는 종료 직전에 공개 대상이 빠져 있다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　자동 공개 팀의 최종 확인창은 팀 코드와 보관 기간을 강조했다. 틀린 코드는
+                차단됐지만 어떤 정보가 누구에게 즉시 보이는지 확인창에서 다시 알기 어려웠다. 별도 수동 공개
+                확인창은 공개 대상을 설명했다.
+              </p>
+              <p>
+                <b>개선 방향</b>　종료 버튼 바로 위에 현재 설정에 맞는 공개 시점·대상·정보를 한 문장으로 적고,
+                코드 확인은 유지한다.
+              </p>
+              <p>
+                <b>검증 기준</b>　운영자가 확인창만 보고 자동 공개와 관리자 공개의 다음 상태를 맞히고 취소할
+                수 있다.
+              </p>
+              <p class="evidence">
+                <a href="screens/46-end-confirm.png" target="_blank" rel="noopener"
+                  >종료 직전 · 잘못 입력한 코드 차단</a
+                >
+                <a href="screens/47-auto-result.png" target="_blank" rel="noopener">자동 공개 팀의 결과</a>
+                <a href="screens/49-release.png" target="_blank" rel="noopener">수동 공개 직전 운영자 확인</a>
+              </p>
+            </div>
+          </article>
+          <article class="finding" id="admin-controls">
+            <div>
+              <span class="level lv-keep">유지</span>
+              <h3>운영 중 연결 상태와 회차 시작 시각을 확인할 수 있다</h3>
+            </div>
+            <div>
+              <p>
+                <b>관찰</b>　명단에서 시험용 솔의 연결을 해제하자 완료 수가 4/5에서 3/5로 바뀌었다. 전원 참여
+                팀에서 정기 퀴즈를 켜자 다음 시작 시각이 보였다. 한 번만 만드는 맞추기는 별도의 생성 상태와
+                제출 인원을 표시했다.
+              </p>
+              <p>
+                <b>개선 방향</b>　실제 상태 수치와 다음 시각을 유지하고, 이름 해제와 익명 매칭 공개가 서로
+                다른 작업임을 문구로 분명히 한다.
+              </p>
+              <p>
+                <b>검증 기준</b>　이름 해제·회차 활성화·1회성 퀴즈 생성 후 운영자가 결과와 다음 행동을
+                화면에서 확인한다.
+              </p>
+              <p class="evidence">
+                <a href="screens/44-people.png" target="_blank" rel="noopener">연결 해제 전 4/5명</a>
+                <a href="screens/55-reset.png" target="_blank" rel="noopener">연결 해제 후 3/5명</a>
+                <a href="screens/45-enabled.png" target="_blank" rel="noopener">전원 참여 후 퀴즈 활성화</a>
+                <a href="screens/70-admin-guess.png" target="_blank" rel="noopener"
+                  >1회성 맞추기 생성 후 제출 현황</a
+                >
+              </p>
+            </div>
+          </article>
+          <details>
+            <summary>여정 순서대로 화면 14개 보기</summary>
+            <div class="gallery">
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/40-create.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="팀 생성과 운영자 참여 옵션 원본 보기"
+                  ><img loading="lazy" src="screens/40-create.png" alt="팀 생성과 운영자 참여 옵션"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 40 · 390×844</span>팀 생성과 운영자 참여 옵션
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/43-created.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="팀 생성 완료 및 초대 코드 원본 보기"
+                  ><img loading="lazy" src="screens/43-created.png" alt="팀 생성 완료 및 초대 코드"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 43 · 390×844</span>팀 생성 완료 및 초대 코드
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/72-admin-dash.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="운영 겸임 계정의 플레이 카드 원본 보기"
+                  ><img loading="lazy" src="screens/72-admin-dash.png" alt="운영 겸임 계정의 플레이 카드"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 72 · 390×844</span>운영 겸임 계정의 플레이 카드
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/73-owner-entries.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="같은 팀의 관리 카드 원본 보기"
+                  ><img loading="lazy" src="screens/73-owner-entries.png" alt="같은 팀의 관리 카드"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 73 · 390×844</span>같은 팀의 관리 카드
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/41-admin.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="팀 관리자 대시보드 원본 보기"
+                  ><img loading="lazy" src="screens/41-admin.png" alt="팀 관리자 대시보드"
+                /></a>
+                <figcaption><span class="origin">MyManito · 41 · 390×844</span>팀 관리자 대시보드</figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/44-people.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="연결 해제 전 4/5명 원본 보기"
+                  ><img loading="lazy" src="screens/44-people.png" alt="연결 해제 전 4/5명"
+                /></a>
+                <figcaption><span class="origin">MyManito · 44 · 390×844</span>연결 해제 전 4/5명</figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/55-reset.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="연결 해제 후 3/5명 원본 보기"
+                  ><img loading="lazy" src="screens/55-reset.png" alt="연결 해제 후 3/5명"
+                /></a>
+                <figcaption><span class="origin">MyManito · 55 · 390×844</span>연결 해제 후 3/5명</figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/42-adminquiz.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="정기 퀴즈 설정과 진행 중 기간 원본 보기"
+                  ><img loading="lazy" src="screens/42-adminquiz.png" alt="정기 퀴즈 설정과 진행 중 기간"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 42 · 390×844</span>정기 퀴즈 설정과 진행 중 기간
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/75-unclaimed.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="전원 참여 전 정기 퀴즈 설정 원본 보기"
+                  ><img loading="lazy" src="screens/75-unclaimed.png" alt="전원 참여 전 정기 퀴즈 설정"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 75 · 390×844</span>전원 참여 전 정기 퀴즈 설정
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/45-enabled.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="전원 참여 후 퀴즈 활성화 원본 보기"
+                  ><img loading="lazy" src="screens/45-enabled.png" alt="전원 참여 후 퀴즈 활성화"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 45 · 390×844</span>전원 참여 후 퀴즈 활성화
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/70-admin-guess.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="1회성 맞추기 생성 후 제출 현황 원본 보기"
+                  ><img loading="lazy" src="screens/70-admin-guess.png" alt="1회성 맞추기 생성 후 제출 현황"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 70 · 390×844</span>1회성 맞추기 생성 후 제출 현황
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/74-guess-home.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="맞추기만 활성인 팀의 진입 카드 원본 보기"
+                  ><img loading="lazy" src="screens/74-guess-home.png" alt="맞추기만 활성인 팀의 진입 카드"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 74 · 390×844</span>맞추기만 활성인 팀의 진입 카드
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/46-end-confirm.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="종료 직전 · 잘못 입력한 코드 차단 원본 보기"
+                  ><img
+                    loading="lazy"
+                    src="screens/46-end-confirm.png"
+                    alt="종료 직전 · 잘못 입력한 코드 차단"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 46 · 390×844</span>종료 직전 · 잘못 입력한 코드 차단
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/49-release.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="수동 공개 직전 운영자 확인 원본 보기"
+                  ><img loading="lazy" src="screens/49-release.png" alt="수동 공개 직전 운영자 확인"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 49 · 390×844</span>수동 공개 직전 운영자 확인
+                </figcaption>
+              </figure>
+            </div>
+          </details>
+        </section>
+        <section class="major" id="measure">
+          <h2>동선과 화면 크기</h2>
+          <p>
+            390×844, 기본 글자 크기에서 관찰한 경로입니다. 탭 수는 표의 시작 화면부터 계산했고, 프로필이
+            준비된 재방문을 기준으로 삼았습니다. 첫 채팅방은 방별 프로필 저장이 추가됩니다. y값은 스크롤하기
+            전 버튼 윗변의 CSS 픽셀입니다.
+          </p>
+          <div class="matrix">
+            <table>
+              <thead>
+                <tr>
+                  <th>시작과 목표</th>
+                  <th>선택한 경로</th>
+                  <th>손이 닿는 위치</th>
+                  <th>다음 화면 또는 복귀</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>대시보드 → 받은 방</td>
+                  <td>알림함 → 메시지 알림 · 2탭</td>
+                  <td>첫 알림 y=164, 첫 화면 안</td>
+                  <td>방의 뒤로 1회 → 알림함</td>
+                </tr>
+                <tr>
+                  <td>팀 홈 → 나를 챙기는 방</td>
+                  <td>관계 카드 · 1탭</td>
+                  <td>카드 상단 y=854, 아래로 스크롤</td>
+                  <td>방의 뒤로 1회 → 팀 홈</td>
+                </tr>
+                <tr>
+                  <td>채팅 목록 → 같은 받은 방</td>
+                  <td>받은 방 행 · 1탭</td>
+                  <td>5개 팀에서 행 상단 y=716, 390×844에 노출</td>
+                  <td>방의 뒤로 1회 → 목록</td>
+                </tr>
+                <tr>
+                  <td>팀 홈 → 비밀 퀴즈</td>
+                  <td>비밀 퀴즈 카드 · 1탭</td>
+                  <td>y=408, 첫 화면 안</td>
+                  <td>여러 과업이 열린 경우 원하는 폼까지 추가 스크롤</td>
+                </tr>
+                <tr>
+                  <td>기준 답안 알림 → 작업</td>
+                  <td>알림 행 · 1탭</td>
+                  <td>목적지 첫 폼은 일회성 맞추기</td>
+                  <td>브라우저 뒤로 1회 → 팀 홈</td>
+                </tr>
+                <tr>
+                  <td>팀 홈 → 내 순위</td>
+                  <td>팀 랭킹 보기 · 1탭</td>
+                  <td>y=300, 첫 화면 안</td>
+                  <td>내 점수는 팀 홈에서 재확인</td>
+                </tr>
+                <tr>
+                  <td>운영 겸임 대시보드 → 관리</td>
+                  <td>같은 팀 관리 카드 · 1탭</td>
+                  <td>3개 진행 팀에서 플레이 y=464, 관리 y=942</td>
+                  <td>관리 카드를 누르려면 아래로 스크롤</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="twocol" style="margin-top: 16px">
+            <div class="box">
+              <h3>시각적 위계와 버튼 배치</h3>
+              <p>
+                팀 홈에서는 주황색 D-Day 카드와 큰 숫자가 가장 먼저 보입니다. 랭킹과 퀴즈는 한 화면에
+                들어오지만 두 채팅 버튼은 규칙·일러스트 뒤에 있습니다. 반면 첫 참여 화면은 입력창과 다음
+                버튼이 연달아 있어 다루기 쉽습니다. 재방문 시에는 응답이 필요한 채팅·퀴즈를 규칙보다 먼저
+                보여주는 안을 검증하세요.
+              </p>
+            </div>
+            <div class="box">
+              <h3>좁은 화면과 입력</h3>
+              <p>
+                360×740, 390×844, 1440×900 팀 홈을 비교했습니다. 데스크톱에서도 중앙 한 열을 유지합니다.
+                360px에서 기본 글자를 200%로 키우자 퀴즈 제목과 새로고침이 여러 줄로 접혔고, 측정한 문서의
+                가로 넘침은 0px였습니다. 390×480 뷰포트에서도 입력창이 보였습니다. 실제 소프트 키보드의 화면
+                가림은 아래 실기기 과제입니다.
+              </p>
+            </div>
+          </div>
+          <details>
+            <summary>화면 크기 비교 5개 보기</summary>
+            <div class="gallery">
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/51-home-360.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="모바일 360×740 · 팀 홈 첫 화면 원본 보기"
+                  ><img loading="lazy" src="screens/51-home-360.png" alt="모바일 360×740 · 팀 홈 첫 화면"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 51 · 360×740</span>모바일 360×740 · 팀 홈 첫 화면
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/51-home-390.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="모바일 390×844 · 같은 계정의 팀 홈 원본 보기"
+                  ><img loading="lazy" src="screens/51-home-390.png" alt="모바일 390×844 · 같은 계정의 팀 홈"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 51 · 390×844</span>모바일 390×844 · 같은 계정의 팀 홈
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/51-home-1440.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="데스크톱 1440×900 · 중앙 단일 열 원본 보기"
+                  ><img loading="lazy" src="screens/51-home-1440.png" alt="데스크톱 1440×900 · 중앙 단일 열"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 51 · 1440×900</span>데스크톱 1440×900 · 중앙 단일 열
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/52-large.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="기본 글자 크기 200% · 360px 화면 원본 보기"
+                  ><img loading="lazy" src="screens/52-large.png" alt="기본 글자 크기 200% · 360px 화면"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 52 · 360×740</span>기본 글자 크기 200% · 360px 화면
+                </figcaption>
+              </figure>
+              <figure class="thumb">
+                <a
+                  class="shot"
+                  href="screens/58-short.png"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="높이 480px로 줄인 채팅 입력 영역 원본 보기"
+                  ><img loading="lazy" src="screens/58-short.png" alt="높이 480px로 줄인 채팅 입력 영역"
+                /></a>
+                <figcaption>
+                  <span class="origin">MyManito · 58 · 390×480</span>높이 480px로 줄인 채팅 입력 영역
+                </figcaption>
+              </figure>
+            </div>
+          </details>
+          <p class="note">
+            입력 검사에서는 터치 환경의 Enter가 줄을 바꾸고 데스크톱에서 조합 중으로 표시한 Enter는 전송하지
+            않았습니다. 전역 헤더 링크 폭은 36px, 퀴즈 도움말은 20×20px이었습니다. WCAG 2.2 AA의 24px 대상
+            크기 기준에는 간격 등의 예외가 있어 도움말 크기만으로 적합 여부를 단정하지 않았습니다. 16px 버튼
+            글자의 대비는 일반 텍스트 기준 4.5∶1과 비교했습니다.
+            <a href="https://www.w3.org/TR/WCAG22/">W3C WCAG 2.2</a>
+          </p>
+        </section>
+        <section class="major" id="references">
+          <h2>실제 서비스 화면과 출처</h2>
+          <p>
+            2026년 11월 30일 확인했습니다. Discord의 공개 초대와 Kahoot!의 공개 PIN 입력은 직접 열었고,
+            계정·게임 참여가 필요한 화면은 서비스가 공개한 실제 UI 자료를 사용했습니다. 각 자료에 플랫폼과
+            시점을 표시했습니다. 공식 발표 화면의 배치를 현재 모든 배포판에 일반화하지 않았습니다.
+          </p>
+          <div class="sourcegrid">
+            <article class="source">
+              <a href="references/discord-live.png" target="_blank" rel="noopener"
+                ><img
+                  src="references/discord-live.png"
+                  loading="lazy"
+                  alt="Discord 초대 대상과 별명의 공개 범위"
+              /></a>
+              <div>
+                <h3>Discord · 초대 대상과 별명의 공개 범위</h3>
+                <small>공개 실서비스 직접 캡처 · 390×844 · 2026-11-30</small>
+                <p>
+                  공개 초대 화면은 서버 이름과 다른 회원에게 보이는 별명을 입력 전에 안내한다. 개인 정보
+                  입력이나 계정 생성 없이 확인했다.
+                </p>
+                <a href="https://discord.com/invite/discord-developers">서비스 원출처</a>
+              </div>
+            </article>
+            <article class="source">
+              <a href="references/discord.webp" target="_blank" rel="noopener"
+                ><img src="references/discord.webp" loading="lazy" alt="Discord 생성과 참여 분기"
+              /></a>
+              <div>
+                <h3>Discord · 생성과 참여 분기</h3>
+                <small>Discord 공식 데스크톱 GIF 한 프레임 · 2025-03 문서</small>
+                <p>
+                  Create a server 아래에 Join a Server를 둔다. 데스크톱 화면이므로 가입과 생성의 구분만
+                  비교했다.
+                </p>
+                <a href="https://support.discord.com/hc/en-us/articles/360034842871-How-do-I-join-a-Server"
+                  >서비스 원출처</a
+                >
+              </div>
+            </article>
+            <article class="source">
+              <a href="references/whatsapp.webp" target="_blank" rel="noopener"
+                ><img src="references/whatsapp.webp" loading="lazy" alt="WhatsApp 안 읽은 대화 찾기"
+              /></a>
+              <div>
+                <h3>WhatsApp · 안 읽은 대화 찾기</h3>
+                <small>Meta 공식 모바일 UI · 2024-04</small>
+                <p>목록 상단의 All·Unread·Groups. 다중 팀에서 읽을 방을 찾는 단서와 비교했다.</p>
+                <a href="https://about.fb.com/news/2024/04/whatsapp-chat-filters/">서비스 원출처</a>
+              </div>
+            </article>
+            <article class="source">
+              <a href="references/instagram.jpg" target="_blank" rel="noopener"
+                ><img src="references/instagram.jpg" loading="lazy" alt="Instagram 대화와 스티커 선택"
+              /></a>
+              <div>
+                <h3>Instagram · 대화와 스티커 선택</h3>
+                <small>Meta 공식 모바일 화면 · 2025-02</small>
+                <p>
+                  공식 배포 이미지의 왼쪽은 스티커 트레이, 오른쪽은 음악 검색이다. 기본 입력창에서 부가
+                  행동으로 전환하는 과정을 비교했다.
+                </p>
+                <a href="https://about.fb.com/news/2025/02/new-instagram-dm-features-stay-connected/"
+                  >서비스 원출처</a
+                >
+              </div>
+            </article>
+            <article class="source">
+              <a href="references/duolingo.webp" target="_blank" rel="noopener"
+                ><img src="references/duolingo.webp" loading="lazy" alt="Duolingo 리그의 내 순위와 점수"
+              /></a>
+              <div>
+                <h3>Duolingo · 리그의 내 순위와 점수</h3>
+                <small>Duolingo 공식 모바일 개편 화면 · 2026</small>
+                <p>
+                  서비스가 공개한 개편 후 탭 모음. 오른쪽 위 Sapphire League에서 순위·이름·XP와 강조된 행을
+                  함께 읽을 수 있다.
+                </p>
+                <a href="https://blog.duolingo.com/core-tabs-redesign/">서비스 원출처</a>
+              </div>
+            </article>
+            <article class="source">
+              <a href="references/kahoot-live.png" target="_blank" rel="noopener"
+                ><img src="references/kahoot-live.png" loading="lazy" alt="Kahoot! 게임 PIN으로 참여"
+              /></a>
+              <div>
+                <h3>Kahoot! · 게임 PIN으로 참여</h3>
+                <small>공개 실서비스 직접 캡처 · 390×844 · 2026-11-30</small>
+                <p>
+                  계정 없이 접근한 PIN 입력 화면. 활성 게임 PIN 제출과 플레이는 공식 과제 자료에서 확인했다.
+                </p>
+                <a href="https://kahoot.it/">서비스 원출처</a>
+              </div>
+            </article>
+            <article class="source">
+              <a href="references/kahoot.webp" target="_blank" rel="noopener"
+                ><img src="references/kahoot.webp" loading="lazy" alt="Kahoot! 참여 식별과 문제 풀이"
+              /></a>
+              <div>
+                <h3>Kahoot! · 참여 식별과 문제 풀이</h3>
+                <small>Kahoot! 공식 과제 플레이 화면 · 2026-11 갱신 문서</small>
+                <p>
+                  왼쪽은 참가자 식별, 오른쪽은 문제와 두 답이다. MyManito의 자유 서술·동료 평가에는 마감과
+                  수정 규칙을 추가로 설명해야 한다.
+                </p>
+                <a
+                  href="https://support.kahoot.com/hc/en-us/articles/360039411334-How-to-assign-a-kahoot-in-web-platform"
+                  >서비스 원출처</a
+                >
+              </div>
+            </article>
+          </div>
+          <p class="note">
+            Instagram 이미지 제공 Meta. 공식 모바일 화면을 원본으로 수록했습니다. 각 이미지의 권리는 해당
+            서비스에 있습니다.
+          </p>
+        </section>
+        <section class="major" id="test">
+          <h2>사용자 테스트 대본</h2>
+          <p>
+            가상 계정과 테스트 팀을 사용한다. 시작 화면·팀 상태를 각 과제의 조건에 맞추고, 운영자 확인용으로
+            다른 참가자 세션을 준비한다. 참여자 과제는 1~6, 운영자 겸임은 2·7·8을 우선한다. 참가자가 먼저
+            말하게 하고 버튼 이름이나 위치는 알려주지 않는다.
+          </p>
+          <a class="download" href="user-test.md" target="_blank" rel="noopener">대본과 기록표 원문 열기 (.md)</a>
+          <p style="margin-top: 16px">
+            “평소처럼 사용해 주세요. 누르기 직전 무엇이 일어날 거라고 생각하는지 말해 주세요. 중단하고 싶으면
+            언제든 멈춰도 됩니다.”
+          </p>
+          <details class="task">
+            <summary>1. 참여자 · 첫 참여</summary>
+            <p><b>준비</b>　팀이 없는 가상 사용자, 초대 코드, 비슷한 이름이 2개 이상 있는 명단</p>
+            <p>
+              <b>읽어 줄 과제</b>　“친구가 이 코드를 보냈어요. 팀에 들어가서 본인이 챙겨줄 사람이 누구인지
+              알려 주세요. 이름을 잘못 골랐다고 생각되면 어떻게 하겠어요?”
+            </p>
+            <p>
+              <b>성공 기준</b>　자기 이름을 확정하고 배정 상대를 본다. 확정 전 취소 경로와 확정 후 문의할
+              대상을 말한다.
+            </p>
+            <p><b>관찰</b>　첫 클릭, 이름 추천을 믿은 이유, 되돌린 시점, 확정 전 확인한 글자</p>
+          </details>
+          <details class="task">
+            <summary>2. 참여자 · 답장</summary>
+            <p><b>준비</b>　2개 이상 팀, 같은 팀 두 관계의 채팅방, 받은 메시지 1건. 가상 계정끼리만 전송</p>
+            <p>
+              <b>읽어 줄 과제</b>　“나를 챙겨주는 사람에게만 “고마워요”라고 보내 주세요. 보내기 직전 누구에게
+              가는지, 상대에게 내 이름이 어떻게 보일지 말해 주세요.”
+            </p>
+            <p><b>성공 기준</b>　올바른 방에 1건만 도착하고 관계 방향과 표시될 프로필을 설명한다.</p>
+            <p><b>관찰</b>　첫 진입점, 오선택한 방, 전송 전 되돌아간 횟수, 확신의 근거</p>
+          </details>
+          <details class="task">
+            <summary>3. 참여자 · 알림 복귀</summary>
+            <p><b>준비</b>　기준 답안과 일회성 맞추기가 동시에 열림. 기준 답안 알림이 받은 편지에 있음</p>
+            <p>
+              <b>읽어 줄 과제</b>　“방금 받은 요청을 처리하고 다른 알림으로 돌아가 주세요. 어느 질문에 누구에
+              관해 답하는지 먼저 말해 주세요.”
+            </p>
+            <p>
+              <b>성공 기준</b>　자기 기준 답안만 작성하고 알림함으로 돌아온다. 다른 퀴즈에는 제출하지 않는다.
+            </p>
+            <p><b>관찰</b>　첫 입력창, 의도치 않은 제출 직전 중단, 뒤로 횟수, 읽음과 할 일 구분</p>
+          </details>
+          <details class="task">
+            <summary>4. 참여자 · 풀이와 평가</summary>
+            <p><b>준비</b>　풀이 기간의 팀과 평가 기간의 팀, 다시 열 수 있는 가상 세션</p>
+            <p>
+              <b>읽어 줄 과제</b>　“상대에 대한 답을 남겼다가 다시 들어와 보세요. 지금 닫으면 무엇이 마감에
+              제출되나요? 받은 풀이의 평가를 바꿀 수 있는지도 확인해 주세요.”
+            </p>
+            <p><b>성공 기준</b>　저장된 문구·마감·수정 가능 시점을 말하고, 평가 점수를 수정한다.</p>
+            <p><b>관찰</b>　저장 성공을 확인한 단서, 재방문 판단, 확정·임시 저장·평가 수정 혼동</p>
+          </details>
+          <details class="task">
+            <summary>5. 참여자 · 맞추기와 공개</summary>
+            <p><b>준비</b>　일회성 맞추기 미제출, 진행 중·공개 후 비교용 팀</p>
+            <p>
+              <b>읽어 줄 과제</b>　“자신을 챙긴 사람을 한 번 예상해 보세요. 확정하기 전에 나중에 누가 무엇을
+              보게 될지 말해 주세요. 공개가 끝난 팀에서 내 결과도 찾아 주세요.”
+            </p>
+            <p>
+              <b>성공 기준</b>　답의 변경 가능 여부·공개 대상·시점을 설명하고 결과표에서 본인의 예측과 실제
+              상대를 찾는다.
+            </p>
+            <p><b>관찰</b>　제출 직전 예측, 공개 안내 재확인, 색 없이 판정 가능한지</p>
+          </details>
+          <details class="task">
+            <summary>6. 참여자 · 순위와 기기 설정</summary>
+            <p><b>준비</b>　게임 별명과 채팅 별명이 다른 계정, 최근 활동 점수, 알림 권한 거절 상태</p>
+            <p>
+              <b>읽어 줄 과제</b>　“오늘 내 점수와 순위를 찾아 주세요. 방금 한 활동으로 순위가 언제
+              달라질까요? 기기 알림을 다시 받으려면 어디로 가겠어요?”
+            </p>
+            <p><b>성공 기준</b>　내 점수·순위와 갱신 주기를 찾고 거부 상태에서 기기 설정 경로를 설명한다.</p>
+            <p><b>관찰</b>　순위표에서 다시 나갔는지, 첫 설정 아이콘, 시스템과 카카오 알림 혼동</p>
+          </details>
+          <details class="task">
+            <summary>7. 운영자 · 참여 겸임</summary>
+            <p><b>준비</b>　가상 명단과 여러 팀, 잘못 연결된 가상 참가자 1명, 운영자도 참여</p>
+            <p>
+              <b>읽어 줄 과제</b>　“팀을 만들고 본인도 참가해 주세요. 이후 이름을 잘못 고른 한 사람의 연결을
+              풀고 퀴즈를 시작할 수 있는지 확인해 주세요.”
+            </p>
+            <p>
+              <b>성공 기준</b>　플레이/관리 경로를 찾아 해당 사람만 해제하고, 전원 참여 조건과 다음 회차
+              시작을 설명한다.
+            </p>
+            <p><b>관찰</b>　첫 카드, 관리 화면 찾는 과정, 이름 해제 전 확인한 정보</p>
+          </details>
+          <details class="task">
+            <summary>8. 운영자 · 결과 공개</summary>
+            <p><b>준비</b>　종료용 가상 팀 2개. 하나는 자동, 하나는 관리자 공개. 별도 참가자 세션 준비</p>
+            <p>
+              <b>읽어 줄 과제</b>　“각 팀을 끝내기 직전에 멈춰 주세요. 지금 참가자가 바로 보게 될 정보는
+              무엇인가요? 진행자가 발표를 마친 다음에만 공개하려면 어떻게 하겠어요?”
+            </p>
+            <p>
+              <b>성공 기준</b>　설정에 맞는 시점과 대상을 예측한다. 수동 팀은 대기→운영자 공개→참가자 결과
+              순서를 확인한다.
+            </p>
+            <p><b>관찰</b>　확정 직전 예상, 취소 방법, 종료와 공개를 같은 단계로 보았는지</p>
+          </details>
+          <p class="note">
+            과제별로 첫 클릭의 실제 문구, 결과(도움 없이 완료 / 도움 후 완료 / 중단), 잘못 들어간 방·화면,
+            되돌아간 횟수, 망설인 지점과 직접 인용을 기록한다. 관찰과 진행자의 해석을 다른 칸에 적는다. 관찰
+            인원수와 분모를 함께 남긴다.
+          </p>
+        </section>
+        <section class="major" id="method">
+          <h2>재현 조건과 남은 검증</h2>
+          <div class="twocol">
+            <div class="box">
+              <h3>직접 확인한 범위</h3>
+              <p>
+                feat/manito-guess-quiz · b3128a4. 별도 Chrome 프로필에서 현재 Vue 앱과 Django API·WebSocket을
+                사용했습니다. 시험용 SQLite DB, 메모리 채널, 외부 알림 차단, 가상 사용자·명단·메시지를
+                사용했습니다. 운영자 겸임, 미참여자, 두 방향의 상대방을 별도 세션으로 다뤘습니다.
+              </p>
+              <p>
+                이름이 있는 19개 라우트와 두 리다이렉트를 열었습니다. 팀 채팅 주소는 전체 목록으로, 알 수 없는
+                주소는 인증된 계정에서 대시보드로 이동했습니다. 참여 성공 화면과 별도 배정 라우트도 각각
+                확인했습니다.
+              </p>
+            </div>
+            <div class="box">
+              <h3>실기기·실사용자에게 확인할 범위</h3>
+              <p>
+                앱 자체 로그인 전 안내와 취소 콜백을 확인했습니다. 카카오 서비스에서의 계정 로그인 성공·권한
+                동의는 로컬 테스트 세션으로 대체했습니다. 알림 권한 거절 UI와 인앱 이동은 재현했고, 실제
+                Android·iOS 푸시 수신, 카카오톡 링크로 앱 재실행, OS 키보드·IME·화면 읽기 프로그램의 발화는
+                실기기 검증이 필요합니다.
+              </p>
+              <p>
+                순위 공개는 기본 설정에서 확인했습니다. 선택형 하위 활동 참여자 정기 공개는 별도 정책입니다.
+                마감은 격리 DB 시각을 옮겨 앱의 정산 함수를 실행했습니다. 푸시 전달 시간과 운영 스케줄러의
+                적시 실행은 측정 범위 밖입니다. 버튼별 실사용 빈도와 오발송률, 실제 사용자가 느낀 난이도는
+                사용자 관찰 과제로 남겼습니다.
+              </p>
+            </div>
+          </div>
+          <p class="note">
+            오류·빈 상태·로딩 화면은 의도한 조건을 만들어 캡처했습니다. 스크린샷 순번은 증거 식별자이며,
+            여정별 화면 묶음은 과업 수행 순서로 배열했습니다.
+          </p>
+        </section>
+        <footer class="footer"><a class="up" href="#top">보드 처음으로 ↑</a></footer>
+      </div>
+    </main>
+  </body>
+</html>

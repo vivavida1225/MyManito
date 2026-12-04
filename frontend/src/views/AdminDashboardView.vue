@@ -15,6 +15,8 @@ const router = useRouter();
 const dashboard = ref(null);
 const errorMessage = ref("");
 const isLoading = ref(false);
+const endDialog = ref(null);
+const releaseDialog = ref(null);
 const showEndModal = ref(false);
 const confirmationCode = ref("");
 const confirmationError = ref("");
@@ -314,6 +316,19 @@ async function resetClaim(participant) {
   }
 }
 
+function keepConfirmationFocus(event) {
+  const controls = event.currentTarget.querySelectorAll("input:enabled, button:enabled");
+  const first = controls[0];
+  const last = controls[controls.length - 1];
+  if (event.shiftKey && event.target === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && event.target === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 async function endGame() {
   if (!isConfirmationCodeMatched.value) {
     confirmationError.value = "팀 코드를 대소문자까지 정확히 입력해 주세요.";
@@ -324,16 +339,17 @@ async function endGame() {
   confirmationError.value = "";
   isLoading.value = true;
   try {
-    await api.post(
+    const { data } = await api.post(
       `/teams/${props.teamCode}/admin/end/`,
       { confirmation_code: confirmationCode.value },
     );
-    showEndModal.value = false;
-    if (dashboard.value.reveal_mode === "ADMIN") {
+    endDialog.value.close();
+    if (data.reveal_mode === "ADMIN") {
       await loadDashboard();
       return;
     }
-    await router.replace({ name: "team-reveal", params: { teamCode: props.teamCode } });
+    const name = data.claim_status === "CLAIMED" ? "team-reveal" : "team-leaderboard";
+    await router.replace({ name, params: { teamCode: props.teamCode } });
   } catch (error) {
     confirmationError.value = error.response?.data?.detail || error.response?.data?.confirmation_code?.[0] || "게임을 종료하지 못했습니다.";
   } finally {
@@ -346,7 +362,7 @@ async function releaseManualResults() {
   isLoading.value = true;
   try {
     await api.post(`/teams/${props.teamCode}/admin/release-results/`);
-    showReleaseModal.value = false;
+    releaseDialog.value.close();
     await loadDashboard();
   } catch (error) {
     releaseError.value = error.response?.data?.detail || error.response?.data?.confirmation_code?.[0] || "결과를 공개하지 못했습니다.";
@@ -571,9 +587,9 @@ onUnmounted(() => {
         type="button"
         class="w-full rounded-xl bg-red-600 px-4 py-3 font-semibold text-white disabled:opacity-50"
         :disabled="dashboard.status !== 'ACTIVE'"
-        @click="showEndModal = true; confirmationCode = ''; confirmationError = ''"
+        @click="confirmationCode = ''; confirmationError = ''; endDialog.showModal(); showEndModal = true"
       >
-        게임 종료 및 결과 공개
+        게임 종료하기
       </button>
 
       <div
@@ -605,7 +621,7 @@ onUnmounted(() => {
           type="button"
           class="mt-4 w-full rounded-xl bg-violet-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
           :disabled="isLoading"
-          @click="showReleaseModal = true; releaseError = ''"
+          @click="releaseError = ''; releaseDialog.showModal(); showReleaseModal = true"
         >
           모든 결과 확인 완료 · 참가자에게 공개하기
         </button>
@@ -751,28 +767,41 @@ onUnmounted(() => {
       </form>
     </div>
 
-    <div
-      v-if="showEndModal"
-      class="fixed inset-0 z-50 flex items-end bg-slate-950/45 p-4 sm:items-center"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref="endDialog"
+      class="fixed inset-x-0 bottom-4 top-auto mx-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl backdrop:bg-slate-950/45 sm:inset-y-0 sm:my-auto"
+      aria-labelledby="end-game-title"
+      @keydown.tab="keepConfirmationFocus"
+      @cancel="isLoading && $event.preventDefault()"
+      @close="showEndModal = false"
     >
-      <form class="mx-auto max-h-[85dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-5 shadow-xl" @submit.prevent="endGame">
+      <form @submit.prevent="endGame">
         <p class="text-sm font-bold text-red-500">되돌릴 수 없는 작업</p>
-        <h2 class="mt-1 text-lg font-bold text-slate-900">정말 게임을 종료할까요?</h2>
+        <h2 id="end-game-title" class="mt-1 text-lg font-bold text-slate-900">정말 게임을 종료할까요?</h2>
+        <p v-if="dashboard?.reveal_mode === 'ADMIN'" class="mt-3 text-sm font-semibold leading-6 text-slate-800">
+          종료하면 운영자만 전체 배정표를 봅니다. 참가자는 공개 대기 화면과 익명 순위표를 보며, 운영자가 공개하면 자신의 마니또와 실명·점수가 담긴 최종 순위를 확인합니다.
+        </p>
+        <p v-else class="mt-3 text-sm font-semibold leading-6 text-slate-800">
+          종료 즉시 참가자들은 자신을 챙겨준 마니또와 모두의 실명·점수가 담긴 최종 순위를 확인합니다.
+        </p>
+        <p v-if="manitoGuess?.created !== false" class="mt-1 text-sm leading-6 text-slate-700">
+          {{ manitoGuess?.created ? "참가자 결과가 공개되면" : "맞추기 퀴즈가 있다면 결과 공개 후" }} 모두가 맞추기 예측과 실제 마니또를 볼 수 있습니다.
+        </p>
         <p class="mt-3 text-sm leading-6 text-slate-700">
           <template v-if="dashboard?.ended_team_auto_delete_enabled === true">종료 후 채팅 내역과 이미지는 7일간 보관된 뒤 삭제됩니다.</template>
           <template v-else>종료 후에도 팀과 채팅 내역은 기한 없이 보관됩니다. 사진은 종료 7일 후 삭제됩니다.</template>
-          계속하려면 팀 코드
-          <strong>{{ teamCode }}</strong>를 똑같이 입력하세요.
         </p>
+        <label for="end-team-code" class="mt-4 block text-sm font-semibold text-slate-800">팀 코드 <strong>{{ teamCode }}</strong>를 똑같이 입력하세요.</label>
         <input
+          id="end-team-code"
           v-model="confirmationCode"
           autocomplete="off"
-          class="mt-4 w-full rounded-xl border border-slate-300 px-3 py-2.5"
+          class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5"
+          :aria-invalid="Boolean(confirmationCode && !isConfirmationCodeMatched)"
+          :aria-describedby="confirmationCode && !isConfirmationCodeMatched ? 'end-code-error' : undefined"
           :placeholder="teamCode"
         />
-        <p v-if="confirmationCode && !isConfirmationCodeMatched" class="mt-2 text-xs font-medium text-red-600">
+        <p v-if="confirmationCode && !isConfirmationCodeMatched" id="end-code-error" class="mt-2 text-xs font-medium text-red-600">
           팀 코드가 일치하지 않습니다.
         </p>
         <p v-if="confirmationError" class="mt-2 text-sm text-red-600" role="alert">{{ confirmationError }}</p>
@@ -780,7 +809,8 @@ onUnmounted(() => {
           <button
             type="button"
             class="rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-700"
-            @click="showEndModal = false; confirmationCode = ''; confirmationError = ''"
+            :disabled="isLoading"
+            @click="endDialog.close()"
           >
             취소
           </button>
@@ -793,26 +823,30 @@ onUnmounted(() => {
           </button>
         </div>
       </form>
-    </div>
+    </dialog>
 
-    <div
-      v-if="showReleaseModal"
-      class="fixed inset-0 z-50 flex items-end bg-slate-950/45 p-4 sm:items-center"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref="releaseDialog"
+      class="fixed inset-x-0 bottom-4 top-auto mx-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl backdrop:bg-slate-950/45 sm:inset-y-0 sm:my-auto"
+      aria-labelledby="release-results-title"
+      @keydown.tab="keepConfirmationFocus"
+      @cancel="isLoading && $event.preventDefault()"
+      @close="showReleaseModal = false"
     >
-      <form class="mx-auto max-h-[85dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-5 shadow-xl" @submit.prevent="releaseManualResults">
+      <form @submit.prevent="releaseManualResults">
         <p class="text-sm font-bold text-violet-600">전체 배정표 확인 완료</p>
-        <h2 class="mt-1 text-lg font-bold text-slate-900">참가자에게 결과를 공개할까요?</h2>
+        <h2 id="release-results-title" class="mt-1 text-lg font-bold text-slate-900">참가자에게 결과를 공개할까요?</h2>
         <p class="mt-3 text-sm leading-6 text-slate-700">
-          공개 후에는 모든 참가자가 앱에서 자신의 마니또 결과를 볼 수 있습니다.
+          공개하면 참가자들은 자신을 챙겨준 마니또와 모두의 실명·점수가 담긴 최종 순위를 확인합니다.
+          <template v-if="manitoGuess?.created !== false">{{ manitoGuess?.created ? "맞추기 결과도 공개되어" : "맞추기 퀴즈가 있다면" }} 모두가 서로의 예측과 실제 마니또를 볼 수 있습니다.</template>
         </p>
         <p v-if="releaseError" class="mt-2 text-sm text-red-600" role="alert">{{ releaseError }}</p>
         <div class="mt-5 grid grid-cols-2 gap-3">
           <button
             type="button"
             class="rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-700"
-            @click="showReleaseModal = false; releaseError = ''"
+            :disabled="isLoading"
+            @click="releaseDialog.close()"
           >
             아직 확인 중
           </button>
@@ -825,6 +859,6 @@ onUnmounted(() => {
           </button>
         </div>
       </form>
-    </div>
+    </dialog>
   </section>
 </template>

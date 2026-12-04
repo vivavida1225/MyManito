@@ -4,38 +4,33 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 import api from "../api";
 import { getDefaultProfileImage } from "../assets/profiles/index.js";
 import waitingImage from "../assets/mani_waiting.webp";
+import { counterpartDisplayName } from "../chatRoomDisplay";
 
 const rooms = ref([]);
 const feedbackRooms = ref([]);
 const errorMessage = ref("");
-const isLoading = ref(false);
-const caredForRooms = computed(() => rooms.value.filter((room) => room.relationship_label === "내가 챙겨줄 사람"));
-const caringForMeRooms = computed(() => rooms.value.filter((room) => room.relationship_label === "나를 챙겨주는 마니또"));
-
-function displayRoomName(room) {
-  if (!room.counterpart_claimed) {
-    return room.counterpart_name || room.relationship_label;
-  }
-
-  if (room.counterpart_name && room.counterpart_nickname) {
-    return `${room.counterpart_name} (${room.counterpart_nickname})`;
-  }
-
-  return room.counterpart_name || room.counterpart_nickname || room.relationship_label;
-}
+const isLoading = ref(true);
+const hasRooms = computed(() => rooms.value.length > 0 || feedbackRooms.value.length > 0);
+const groups = computed(() => ["내가 챙겨줄 사람", "나를 챙겨주는 마니또"].map((title) => ({
+  title, rooms: rooms.value.filter((room) => room.relationship_label === title),
+})).filter((group) => group.rooms.length));
+let requestNumber = 0;
 
 async function loadRooms() {
+  const request = ++requestNumber;
   errorMessage.value = "";
   isLoading.value = true;
   try {
     const response = await api.get("/chat/rooms/");
+    if (request !== requestNumber) return;
     rooms.value = response.data.rooms;
     feedbackRooms.value = response.data.feedback_rooms || [];
   } catch (error) {
+    if (request !== requestNumber) return;
     errorMessage.value =
       error.response?.data?.detail || "채팅방 목록을 불러오지 못했습니다.";
   } finally {
-    isLoading.value = false;
+    if (request === requestNumber) isLoading.value = false;
   }
 }
 
@@ -62,14 +57,17 @@ onUnmounted(() => {
         :disabled="isLoading"
         @click="loadRooms"
       >
-        새로고침
+        {{ errorMessage ? "다시 시도" : "새로고침" }}
       </button>
     </div>
 
-    <p v-if="isLoading && !rooms.length" class="py-16 text-center text-sm text-slate-500">채팅방을 불러오고 있어요...</p>
+    <p v-if="errorMessage" class="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
+      {{ errorMessage }} {{ hasRooms ? "마지막으로 불러온 목록을 표시하고 있어요." : "" }}
+    </p>
+    <p v-if="isLoading && !hasRooms" role="status" class="py-16 text-center text-sm text-slate-500">채팅방을 불러오고 있어요...</p>
 
-    <div v-else-if="rooms.length || feedbackRooms.length" class="mt-7 space-y-7">
-      <div v-if="rooms.length" v-for="group in [{ title: '내가 챙겨줄 사람', rooms: caredForRooms }, { title: '나를 챙겨주는 마니또', rooms: caringForMeRooms }]" :key="group.title">
+    <div v-else-if="hasRooms" class="mt-7 space-y-7">
+      <div v-for="group in groups" :key="group.title">
         <h2 class="text-base font-bold text-slate-800">{{ group.title }}</h2>
         <div class="mt-3 space-y-3">
           <RouterLink
@@ -99,7 +97,7 @@ onUnmounted(() => {
               />
 
               <div class="min-w-0 flex-1">
-                <p class="font-bold text-slate-800">{{ displayRoomName(room) }}</p>
+                <p class="font-bold text-slate-800">{{ counterpartDisplayName(room) || room.relationship_label }}</p>
                 <p v-if="room.counterpart_claimed" class="mt-1 truncate text-sm text-slate-500">{{ room.latest_message_preview }}</p>
                 <p v-else class="mt-1 text-sm font-medium text-amber-600">상대방이 아직 확인하지 않았어요</p>
               </div>
@@ -110,7 +108,6 @@ onUnmounted(() => {
               </div>
             </div>
           </RouterLink>
-          <p v-if="!group.rooms.length" class="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-500">아직 연결된 채팅방이 없어요.</p>
         </div>
       </div>
 
@@ -136,10 +133,9 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div v-else-if="!isLoading" class="mt-10 text-center">
+    <div v-else-if="!errorMessage" class="mt-10 text-center">
       <img :src="waitingImage" alt="기다리고 있는 마니" class="mx-auto w-40" />
       <p class="mt-2 text-sm leading-6 text-slate-500">참여 중인 채팅방이 없어요.<br />팀에서 본인 확인을 마치면 대화를 시작할 수 있어요.</p>
     </div>
-    <p v-if="errorMessage" class="mt-4 text-sm text-red-600" role="alert">{{ errorMessage }}</p>
   </section>
 </template>

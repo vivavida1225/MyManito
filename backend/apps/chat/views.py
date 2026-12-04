@@ -24,7 +24,7 @@ from .services import (
     create_message,
     get_feedback_thread_for_user,
     get_chat_room_for_user,
-    get_anonymous_nickname,
+    room_identity,
     get_or_create_chat_profile,
     list_chat_rooms,
     list_feedback_threads,
@@ -132,6 +132,8 @@ class ChatMessageView(APIView):
 
         mark_chat_room_as_read(room=room, user=request.user)
 
+        profile = ChatProfile.objects.filter(owner=room.counterpart, counterpart=room.me).first()
+        identity = room_identity(room, profile)
         return Response(
             {
                 "room": {
@@ -139,11 +141,12 @@ class ChatMessageView(APIView):
                     "team_status": room.team.status,
                     "ended_team_auto_delete_enabled": settings.ENDED_TEAM_AUTO_DELETE_ENABLED,
                     "my_anonymous_nickname": room.me.anonymous_nickname,
+                    **identity,
                 },
                 "messages": MessageSerializer(
                     messages,
                     many=True,
-                    context=_message_serializer_context(room),
+                    context={"participant": room.me, "counterpart_nickname": identity["counterpart_nickname"]},
                 ).data,
                 "next_since": messages[-1].created_at.isoformat() if messages else since,
             }
@@ -169,7 +172,7 @@ class ChatMessageView(APIView):
 
         message = Message.objects.select_related("sender").prefetch_related("attachments").get(pk=message.pk)
         return Response(
-            MessageSerializer(message, context=_message_serializer_context(room)).data,
+            MessageSerializer(message, context={"participant": room.me}).data,
             status=status.HTTP_201_CREATED,
         )
 
@@ -289,8 +292,14 @@ class NotificationListView(APIView):
         )
         unread_count = notification_queryset.filter(is_read=False).count()
         notifications = notification_queryset[:50]
+        extra = {}
+        if request.query_params.get("include_tasks") == "1":
+            from apps.quizzes.services import pending_inbox_quiz_tasks
+
+            extra["quiz_tasks"] = pending_inbox_quiz_tasks(request.user)
         return Response(
             {
+                **extra,
                 "unread_count": unread_count,
                 "has_pending_quiz_reference_answer": _has_pending_quiz_reference_answer(request.user),
                 "has_pending_quiz_solve_reminder": _has_pending_quiz_solve_reminder(request.user),
@@ -333,6 +342,7 @@ class NotificationReadAllView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        _ensure_d_day_notifications(request.user)
         marked_count = Notification.objects.filter(recipient=request.user, is_read=False).update(
             is_read=True,
             read_at=timezone.now(),
@@ -375,19 +385,6 @@ def _profile_payload(profile, *, nickname_options=None):
     return payload
 
 
-def _message_serializer_context(room):
-    profile = ChatProfile.objects.filter(
-        owner=room.counterpart,
-        counterpart=room.me,
-    ).first()
-    return {
-        "participant": room.me,
-        "counterpart_nickname": (
-            profile.nickname if profile and profile.nickname else get_anonymous_nickname(room.counterpart)
-        ),
-    }
-
-
 def _feedback_message_payload(message, current_user, thread):
     is_mine = message.sender_id == current_user.id
     if is_mine:
@@ -425,6 +422,7 @@ def _ensure_d_day_notifications(user):
             team=participant.team,
             kind=Notification.Kind.DDAY,
             defaults={
+                "dedupe_key": f"dday:{participant.team_id}:{user.pk}",
                 "title": "오늘은 D-Day!",
                 "body": "마니또 게임 종료 예정일입니다.",
                 "data": {"planned_end_date": str(participant.team.planned_end_date)},

@@ -417,6 +417,7 @@ class TeamEndView(APIView):
                 "status": ended_team.status,
                 "reveal_mode": ended_team.reveal_mode,
                 "reveal_status": ended_team.reveal_status,
+                "claim_status": "CLAIMED" if ended_team.participants.filter(claimed_by=request.user).exists() else "UNCLAIMED",
             }
         )
 

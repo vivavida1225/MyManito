@@ -244,7 +244,7 @@ def leaderboard_payload(*, team, user):
     return {
         "team_code": team.code,
         "updated_at": snapshot.generated_at,
-        "next_update_at": next_update_at,
+        "next_update_at": next_update_at if team.status == Team.Status.ACTIVE else None,
         "results_released": released,
         "my_rank": my_rank,
         "my_score": my_participant.leaderboard_score if my_participant else 0,

@@ -68,7 +68,6 @@ def notify_manito_guess_participant(team, participant):
         title="마니또 맞추기 퀴즈가 열렸어요",
         body="당신이 생각하는 마니또는? 게임 종료 전까지 한 번만 제출할 수 있어요.",
         dedupe_key=f"manito-guess:{answer.quiz_id}:{participant.id}:{participant.claimed_by_id}",
-        path=f"/teams/{team.code}/quiz#manito-guess",
     )
 
 

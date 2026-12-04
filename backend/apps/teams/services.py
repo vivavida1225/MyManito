@@ -506,7 +506,12 @@ def end_team_and_retain_chat(*, team):
     grade_manito_guesses(locked_team, ended_at)
     locked_team.status = Team.Status.ENDED
     locked_team.ended_at = ended_at
-    locked_team.save(update_fields=["status", "ended_at", "updated_at"])
+    locked_team.reveal_status = (
+        Team.RevealStatus.MANUAL_PENDING
+        if locked_team.reveal_mode == Team.RevealMode.ADMIN
+        else Team.RevealStatus.AUTO_RELEASED
+    )
+    locked_team.save(update_fields=["status", "ended_at", "reveal_status", "updated_at"])
     award_manito_guess_rewards(locked_team)
     generate_leaderboard_snapshot(locked_team)
     publish_user_events_on_commit(

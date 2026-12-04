@@ -57,6 +57,7 @@ class LeaderboardApiTests(TestCase):
 
         self.assertFalse(pending_response.data["results_released"])
         self.assertTrue(all("score" not in entry for entry in pending_response.data["entries"]))
+        self.assertIsNone(pending_response.data["next_update_at"])
 
         Participant.objects.filter(pk=self.member_participant.pk).update(leaderboard_score=17)
         self.team.reveal_status = Team.RevealStatus.MANUAL_RELEASED
@@ -64,6 +65,7 @@ class LeaderboardApiTests(TestCase):
         released_response = client.get(f"/api/teams/{self.team.code}/leaderboard/")
 
         self.assertTrue(released_response.data["results_released"])
+        self.assertIsNone(released_response.data["next_update_at"])
         self.assertIn("민지", [entry["name"] for entry in released_response.data["entries"]])
         self.assertTrue(all(entry["game_nickname"] for entry in released_response.data["entries"]))
         self.assertTrue(all("score" in entry for entry in released_response.data["entries"]))

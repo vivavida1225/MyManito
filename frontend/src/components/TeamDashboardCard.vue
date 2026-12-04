@@ -1,29 +1,46 @@
 <script setup>
-defineProps({
+import { computed } from "vue";
+
+const props = defineProps({
   team: {
     type: Object,
     required: true,
   },
 });
+
+const isActive = computed(() => props.team.status === "ACTIVE");
+const isPlayer = computed(() => props.team.claim_status === "CLAIMED");
+const isPending = computed(() => props.team.result_status === "MANUAL_PENDING");
 </script>
 
 <template>
-  <RouterLink
-    :to="{ name: 'team-home', params: { teamCode: team.code } }"
-    class="block rounded-2xl border border-amber-100 bg-white p-4 shadow-sm transition hover:border-amber-300 focus:outline-none focus:ring-4 focus:ring-amber-100"
-  >
+  <article :aria-label="team.code" class="rounded-2xl border border-amber-100 bg-white p-4 shadow-sm">
     <div class="flex items-start justify-between gap-3">
-      <div>
-        <p class="text-xs font-semibold text-amber-600">{{ team.is_owner ? `팀 코드 · ${team.code}` : "참여 중인 마니또 팀" }}</p>
-        <p class="mt-1 font-bold text-slate-800">{{ team.is_owner ? "내가 만든 마니또 팀" : team.code }}</p>
-      </div>
-      <span class="rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-700">
-        {{ team.countdown?.remaining || "종료일 미설정" }}
+      <h3 class="min-w-0 break-words font-bold text-slate-800">{{ team.code }}</h3>
+      <span class="shrink-0 rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-800">
+        {{ isActive ? (team.countdown?.remaining || "종료일 미설정") : isPending ? "공개 대기" : "공개 완료" }}
       </span>
     </div>
-    <div class="mt-3 flex gap-2 text-xs text-slate-500">
-      <span>{{ team.claim_status === "CLAIMED" ? "본인 확인 완료" : "본인 확인 필요" }}</span>
+    <p class="mt-1 text-xs text-slate-600">
+      {{ team.is_owner ? (isPlayer ? "운영자 · 참가자" : "운영자") : "참가자" }}
       <span v-if="team.unread_count">· 새 메시지 {{ team.unread_count }}</span>
+    </p>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <RouterLink
+        v-if="isPlayer"
+        :to="{ name: isActive ? 'team-home' : 'team-reveal', params: { teamCode: team.code } }"
+        class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-amber-100 px-3 py-2 text-sm font-bold text-amber-950"
+      >{{ isActive ? "플레이" : isPending ? "공개 대기 확인" : "내 결과 보기" }}</RouterLink>
+      <RouterLink
+        v-if="team.is_owner"
+        :to="{ name: 'team-admin-dashboard', params: { teamCode: team.code } }"
+        class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-violet-50 px-3 py-2 text-sm font-bold text-violet-800"
+      >{{ isPending ? "팀 관리 · 결과 공개" : "팀 관리" }}</RouterLink>
+      <RouterLink
+        v-if="team.is_owner && !isPlayer && !isActive && !isPending"
+        :to="{ name: 'team-leaderboard', params: { teamCode: team.code } }"
+        class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-slate-100 px-3 py-2 text-sm font-bold text-slate-800"
+      >최종 순위 보기</RouterLink>
     </div>
-  </RouterLink>
+  </article>
 </template>
