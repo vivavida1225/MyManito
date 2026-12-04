@@ -3,17 +3,17 @@
     <main class="mx-auto min-h-dvh w-full max-w-md bg-gray-50 shadow-sm sm:shadow-xl">
       <header
         v-if="showNavbar"
-        class="sticky top-0 z-10 flex min-h-16 flex-wrap items-center justify-between gap-x-1 border-b border-amber-100 bg-white/95 px-[12px] backdrop-blur"
+        class="sticky top-0 z-10 flex min-h-16 flex-wrap items-center gap-x-1 border-b border-amber-100 bg-white/95 px-[12px] backdrop-blur"
       >
         <RouterLink
           :to="{ name: 'dashboard' }"
-          class="inline-flex min-h-[44px] items-center rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+          class="inline-flex min-h-[44px] min-w-0 max-w-[124px] flex-[1_1_88px] items-center rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           aria-label="MyManito 대시보드로 이동"
         >
-          <img :src="navbarLogo" alt="MyManito" class="h-auto w-[124px]" />
+          <img :src="navbarLogo" alt="MyManito" class="h-auto w-full" />
         </RouterLink>
 
-        <nav class="ml-auto flex max-w-full flex-wrap items-center justify-end gap-[4px]" aria-label="주요 메뉴">
+        <nav class="flex max-w-full flex-[1_0_max-content] items-center justify-evenly gap-[4px]" aria-label="주요 메뉴">
           <RouterLink
             :to="{ name: 'notification-settings' }"
             class="flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center rounded-lg px-[2px] text-slate-600 hover:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-600"
