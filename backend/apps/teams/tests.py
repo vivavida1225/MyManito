@@ -462,6 +462,41 @@ class TeamAdminLifecycleTests(TestCase):
         self.assertEqual(notification.kind, "TEAM_ANNOUNCEMENT")
         self.assertEqual(notification.body, "오늘도 마니또를 챙겨 주세요!")
 
+    def test_non_participating_owner_ends_without_a_personal_result(self):
+        Participant.objects.filter(team=self.team, claimed_by=self.owner).update(claimed_by=None)
+        end_response = self.client.post(
+            f"/api/teams/{self.team.code}/admin/end/",
+            {"confirmation_code": self.team.code},
+            format="json",
+        )
+
+        self.assertEqual(end_response.status_code, 200)
+        self.assertEqual(end_response.data.get("claim_status"), "UNCLAIMED")
+        self.assertEqual(self.client.get(f"/api/teams/{self.team.code}/result/").status_code, 404)
+        self.assertEqual(self.client.get(f"/api/teams/{self.team.code}/leaderboard/").status_code, 200)
+
+    def test_end_uses_saved_reveal_mode_when_active_status_conflicts(self):
+        self.team.reveal_mode = Team.RevealMode.ADMIN
+        self.team.reveal_status = Team.RevealStatus.AUTO_RELEASED
+        self.team.save(update_fields=["reveal_mode", "reveal_status"])
+        member = User.objects.create(username="pending-member", kakao_id=905)
+        participant = self.team.participants.filter(claimed_by__isnull=True).first()
+        participant.claimed_by = member
+        participant.save(update_fields=["claimed_by"])
+
+        base = f"/api/teams/{self.team.code}"
+        response = self.client.post(f"{base}/admin/end/", {"confirmation_code": self.team.code}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["reveal_status"], Team.RevealStatus.MANUAL_PENDING)
+        self.assertIn("reveal_assignments", self.client.get(f"{base}/admin/dashboard/").data)
+
+        self.client.force_authenticate(member)
+        self.assertEqual(self.client.get(f"{base}/result/").status_code, 403)
+        self.assertEqual(self.client.get(f"{base}/admin/dashboard/").status_code, 403)
+        board = self.client.get(f"{base}/leaderboard/").data
+        self.assertFalse(board["results_released"])
+        self.assertTrue(all("score" not in entry for entry in board["entries"]))
+
     def test_end_requires_exact_code_retains_messages_and_allows_result(self):
         owner_participant = Participant.objects.get(team=self.team, display_name="관리자")
         message = Message.objects.create(
@@ -484,6 +519,7 @@ class TeamAdminLifecycleTests(TestCase):
 
         self.assertEqual(wrong_response.status_code, 400)
         self.assertEqual(end_response.status_code, 200)
+        self.assertEqual(end_response.data.get("claim_status"), "CLAIMED")
         self.assertEqual(result_response.status_code, 200)
         self.assertTrue(Message.objects.filter(pk=message.pk).exists())
 

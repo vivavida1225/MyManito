@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import api from "../api";
+import { startKakaoLogin } from "../kakaoLogin";
 import { disableWebPush, enableWebPush, syncWebPushDevice, webPushPermission } from "../firebase";
 import {
   isIosStandalone,
@@ -30,37 +31,10 @@ const iosStandalone = computed(() => isIosStandalone());
 const needsTalkMessageConsent = computed(
   () => !auth.kakaoProfile?.kakao_scopes?.includes("talk_message"),
 );
-const KAKAO_AUTHORIZE_URL = "https://kauth.kakao.com/oauth/authorize";
-const KAKAO_OAUTH_STATE_KEY = "mymanito.kakao_oauth_state";
-const REDIRECT_PATH_KEY = "redirectPath";
-
-function createOAuthState() {
-  const bytes = new Uint32Array(4);
-  window.crypto.getRandomValues(bytes);
-  return Array.from(bytes, (value) => value.toString(36)).join("");
-}
+const kakaoActive = computed(() => kakaoNotificationEnabled.value && !needsTalkMessageConsent.value);
 
 function requestTalkMessageConsent() {
-  const clientId = import.meta.env.VITE_KAKAO_REST_API_KEY;
-  const redirectUri = import.meta.env.VITE_KAKAO_REDIRECT_URI;
-  if (!clientId || !redirectUri) {
-    consentError.value = "카카오 로그인 환경 설정을 확인해 주세요.";
-    return;
-  }
-
-  const state = createOAuthState();
-  sessionStorage.setItem(KAKAO_OAUTH_STATE_KEY, state);
-  localStorage.setItem(REDIRECT_PATH_KEY, route.fullPath);
-
-  const authorizationUrl = new URL(KAKAO_AUTHORIZE_URL);
-  authorizationUrl.search = new URLSearchParams({
-    client_id: clientId,
-    redirect_uri: redirectUri,
-    response_type: "code",
-    scope: "talk_message,profile_nickname,profile_image,account_email",
-    state,
-  }).toString();
-  window.location.assign(authorizationUrl.toString());
+  consentError.value = startKakaoLogin(route.fullPath, true);
 }
 
 async function loadSettings() {
@@ -125,6 +99,10 @@ async function toggleKakaoNotification() {
     return;
   }
 
+  if (needsTalkMessageConsent.value) {
+    requestTalkMessageConsent();
+    return;
+  }
   isUpdatingKakaoNotification.value = true;
   errorMessage.value = "";
   try {
@@ -187,7 +165,10 @@ async function logoutCurrentDevice() {
   }
 }
 
-onMounted(loadSettings);
+onMounted(() => {
+  message.value = window.history.state?.kakaoConsentMessage || "";
+  loadSettings();
+});
 </script>
 
 <template>
@@ -252,18 +233,8 @@ onMounted(loadSettings);
           익명 마니또의 새 메시지는 카카오톡 친구가 아닌 <strong>내 카카오톡의 ‘나와의 채팅’</strong>으로 도착해요.
           소리·진동 알림 없이 조용히 도착할 수 있으니, 카카오톡의 <strong>나와의 채팅</strong>을 가끔 확인해 주세요.
         </p>
-        <p v-if="needsTalkMessageConsent" class="mt-2 text-xs leading-5 text-amber-800">알림을 받으려면 카카오 로그인 중 ‘카카오톡 메시지 전송’ 항목에 동의해야 합니다.</p>
+        <p v-if="needsTalkMessageConsent" class="mt-2 text-xs leading-5 text-amber-800">아래에서 알림을 켜면 카카오톡 메시지 전송 동의를 요청해요.</p>
         <p v-else class="mt-2 text-xs font-bold leading-5 text-emerald-700">카카오톡 메시지 전송 동의가 완료되어 있어요.</p>
-        <div v-if="needsTalkMessageConsent" class="mt-4 flex justify-end">
-          <button
-            type="button"
-            class="rounded-xl bg-amber-400 px-3 py-2 text-xs font-extrabold text-amber-950 transition hover:bg-amber-300 focus:outline-none focus:ring-4 focus:ring-amber-200"
-            @click="requestTalkMessageConsent"
-          >
-            메시지 전송 동의하러 가기 →
-          </button>
-        </div>
-        <p v-if="consentError" class="mt-2 text-right text-xs font-medium text-red-600" role="alert">{{ consentError }}</p>
       </aside>
 
       <div class="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-white p-4">
@@ -274,21 +245,23 @@ onMounted(loadSettings);
         <button
           type="button"
           class="relative h-8 w-14 shrink-0 rounded-full transition focus:outline-none focus:ring-4 focus:ring-amber-100 disabled:opacity-50"
-          :class="kakaoNotificationEnabled ? 'bg-amber-400' : 'bg-slate-300'"
-          :aria-label="kakaoNotificationEnabled ? '카카오톡 알림 비활성화' : '카카오톡 알림 활성화'"
-          :aria-pressed="kakaoNotificationEnabled"
-          :disabled="isUpdatingKakaoNotification"
+          :class="kakaoActive ? 'bg-amber-400' : 'bg-slate-300'"
+          :aria-label="kakaoActive ? '카카오톡 알림 비활성화' : '카카오톡 알림 활성화'"
+          :aria-pressed="kakaoActive"
+          :disabled="isLoading || isUpdatingKakaoNotification"
           @click="toggleKakaoNotification"
         >
           <span
             class="absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow-sm transition-transform"
-            :class="kakaoNotificationEnabled ? 'translate-x-6' : 'translate-x-0'"
+            :class="kakaoActive ? 'translate-x-6' : 'translate-x-0'"
           />
         </button>
       </div>
-      <p class="mt-2 text-xs font-bold" :class="kakaoNotificationEnabled ? 'text-emerald-700' : 'text-slate-500'">
-        {{ kakaoNotificationEnabled ? "카카오톡 알림이 켜져 있어요." : "카카오톡 알림이 꺼져 있어요." }}
+      <p class="mt-2 text-xs font-bold" :class="kakaoActive ? 'text-emerald-700' : 'text-slate-500'">
+        {{ kakaoActive ? "카카오톡 알림이 켜져 있어요." : "카카오톡 알림이 꺼져 있어요." }}
       </p>
+
+      <p v-if="consentError" class="mt-2 text-sm text-red-700" role="alert">{{ consentError }}</p>
 
       <div class="mt-8 flex justify-end">
         <button

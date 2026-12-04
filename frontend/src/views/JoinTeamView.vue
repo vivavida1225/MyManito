@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
 
 import api from "../api";
 import waitingImage from "../assets/mani_waiting.webp";
@@ -29,6 +29,7 @@ const isLoading = ref(false);
 const errorMessage = ref("");
 const showClaimConfirm = ref(false);
 const dashboardTeam = ref(null);
+const claimHeading = ref(null);
 
 const myKakaoNickname = computed(() => auth.kakaoProfile?.nickname || "");
 const matchedParticipant = computed(
@@ -120,7 +121,7 @@ function requestClaim(participant) {
 }
 
 async function confirmClaim() {
-  if (!selectedParticipant.value) {
+  if (!selectedParticipant.value || isLoading.value) {
     return;
   }
 
@@ -133,6 +134,8 @@ async function confirmClaim() {
     claimResult.value = response.data;
     showClaimConfirm.value = false;
     step.value = "result";
+    await nextTick();
+    claimHeading.value?.focus();
     await loadDashboardTeam();
   } catch (error) {
     showClaimConfirm.value = false;
@@ -236,10 +239,11 @@ onMounted(() => {
     <div v-else-if="step === 'result'" class="mt-6 space-y-6">
       <div class="rounded-3xl bg-gradient-to-br from-amber-100 to-orange-50 p-6 text-center">
         <p class="text-sm font-medium text-slate-600">당신이 챙겨줄 사람은...</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900">
+        <p ref="claimHeading" tabindex="-1" class="mt-2 text-2xl font-bold text-slate-900">
           {{ claimResult.assigned_to.display_name }}
         </p>
         <p class="mt-1 text-sm text-slate-600">님입니다!</p>
+        <p class="mt-3 text-sm text-slate-600">본인 이름을 잘못 선택했다면 팀 운영자에게 연결 해제를 요청해 주세요.</p>
       </div>
       <div>
         <p class="mb-3 text-sm font-bold text-slate-700">참여한 팀 대시보드</p>

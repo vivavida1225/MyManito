@@ -109,6 +109,42 @@ class QuizFlowTests(TestCase):
     def create_round(self):
         return create_due_round(self.team.id, self.now)
 
+    def test_quiz_notice_links_and_open_tasks_survive_clearing_the_inbox(self):
+        with patch("apps.quizzes.services.send_web_push_async") as send, self.captureOnCommitCallbacks(execute=True):
+            round_obj = self.create_round()
+        path = f"/teams/{self.team.code}/quiz?round={round_obj.id}#reference"
+        self.assertTrue(any(call.kwargs["path"] == path for call in send.call_args_list))
+        client = APIClient()
+        client.force_authenticate(self.users[0])
+        client.delete("/api/notifications/clear/")
+        inbox = client.get("/api/notifications/?include_tasks=1").data
+        self.assertEqual(inbox["notifications"], [])
+        self.assertIn(
+            {"team_code": self.team.code, "round_id": round_obj.id, "round_sequence": round_obj.sequence, "task": "reference"},
+            inbox["quiz_tasks"],
+        )
+        quiz_path = f"/api/teams/{self.team.code}/quiz/"
+        self.assertEqual(client.get(quiz_path).data["reference_task"]["round_id"], round_obj.id)
+        item = round_obj.items.get(author=self.participants[0])
+        confirm_reference_answer(self.team, item.id, self.users[0], "기준", self.now)
+        self.assertEqual(client.get("/api/notifications/?include_tasks=1").data["quiz_tasks"], [])
+
+        client.force_authenticate(item.solver.claimed_by)
+        solve_time = round_obj.reference_ends_at + timedelta(minutes=1)
+        with patch("apps.quizzes.services.timezone.now", return_value=solve_time):
+            task = client.get(quiz_path).data["solve_task"]
+            self.assertEqual(task["round_id"], round_obj.id)
+            self.assertIsNone(task["saved_at"])
+            save_solution_draft(self.team, item.id, item.solver.claimed_by, "책방", solve_time)
+            reopened = client.get(quiz_path).data["solve_task"]
+            self.assertEqual(reopened["saved_at"], solve_time)
+            self.assertEqual(reopened["draft"], "책방")
+        client.force_authenticate(self.users[0])
+        with patch("apps.quizzes.services.timezone.now", return_value=round_obj.solve_ends_at):
+            evaluation = client.get(quiz_path).data["evaluation_task"]
+            self.assertEqual(evaluation["round_id"], round_obj.id)
+            self.assertEqual(evaluation["solution_answer"], "책방")
+
     def test_creates_one_fixed_item_per_relationship_and_notifications(self):
         round_obj = self.create_round()
         duplicate = create_due_round(self.team.id, self.now)

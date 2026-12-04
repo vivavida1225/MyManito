@@ -243,7 +243,7 @@ async function goToDashboard() {
           <span>
             <span class="block text-sm font-semibold text-slate-800">관리자가 외부에서 공개</span>
             <span class="mt-1 block text-xs leading-5 text-slate-500">
-              종료 후 전체 배정표는 관리자만 확인하며, 행사·발표 등 플랫폼 외부 방식으로 결과를 공개합니다.
+              종료 후에는 관리자만 전체 배정표를 확인합니다. 행사·발표 뒤 관리자가 앱에서 공개하면 참가자도 자신의 결과를 볼 수 있어요.
             </span>
           </span>
         </label>

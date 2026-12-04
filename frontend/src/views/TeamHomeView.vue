@@ -5,6 +5,7 @@ import { useRouter } from "vue-router";
 import api from "../api";
 import messagingImage from "../assets/mani_messaging.webp";
 import waitingImage from "../assets/mani_waiting.webp";
+import { counterpartDisplayName } from "../chatRoomDisplay";
 
 const props = defineProps({
   teamCode: {
@@ -18,6 +19,8 @@ const team = ref(null);
 const assignment = ref(null);
 const countdown = ref(null);
 const rooms = ref([]);
+const roomError = ref("");
+let roomRequestNumber = 0;
 const leaderboard = ref(null);
 const errorMessage = ref("");
 const isLoading = ref(false);
@@ -25,8 +28,12 @@ const now = ref(Date.now());
 let countdownTimer;
 
 const isClaimed = computed(() => assignment.value?.is_claimed === true);
-const caredForRoom = computed(() => rooms.value.find((room) => room.relationship_label === "내가 챙겨줄 사람"));
-const caringForMeRoom = computed(() => rooms.value.find((room) => room.relationship_label === "나를 챙겨주는 마니또"));
+const hasPersonalRank = computed(() => leaderboard.value?.entries?.some((entry) => entry.is_me));
+const orderedRooms = computed(() => [...rooms.value].sort((left, right) => {
+  if (Boolean(left.unread_count) !== Boolean(right.unread_count)) return left.unread_count ? -1 : 1;
+  if (left.unread_count || left.relationship_label === right.relationship_label) return 0;
+  return left.relationship_label === "내가 챙겨줄 사람" ? -1 : 1;
+}));
 const teamRules = computed(() => (team.value?.rules || "").split(/\r?\n/).map((rule) => rule.trim()).filter(Boolean));
 
 function getTeamMidnightTimestamp(dateString, timeZone) {
@@ -94,25 +101,46 @@ const endDateLabel = computed(() => {
   }).format(new Date(endTimestamp.value));
 });
 
+async function loadRooms() {
+  const request = ++roomRequestNumber;
+  try {
+    const response = await api.get("/chat/rooms/");
+    if (request !== roomRequestNumber) return;
+    rooms.value = response.data.rooms.filter((room) => room.team_code === props.teamCode);
+    roomError.value = "";
+  } catch {
+    if (request === roomRequestNumber) roomError.value = "이 팀의 채팅방을 불러오지 못했어요.";
+  }
+}
+
 async function loadTeamHome() {
   isLoading.value = true;
   errorMessage.value = "";
 
   try {
     const response = await api.get(`/teams/${props.teamCode}/`);
-    team.value = response.data;
-
-    if (team.value.status === "ENDED") {
-      await router.replace({ name: "team-reveal", params: { teamCode: props.teamCode } });
+    if (response.data.status === "ENDED") {
+      const mine = await api.get("/teams/mine/");
+      const membership = mine.data.teams.find((item) => item.code === props.teamCode);
+      if (!membership) {
+        errorMessage.value = "이 팀에 참여한 계정에서 결과를 확인해 주세요.";
+        return;
+      }
+      let destination = "team-reveal";
+      if (membership.is_owner && membership.claim_status !== "CLAIMED") {
+        destination = membership.result_status === "MANUAL_PENDING" ? "team-admin-dashboard" : "team-leaderboard";
+      }
+      await router.replace({ name: destination, params: { teamCode: props.teamCode } });
       return;
     }
+    team.value = response.data;
 
-    const [assignmentResult, countdownResult, roomResult, myTeamsResult, leaderboardResult] = await Promise.allSettled([
+    const [assignmentResult, countdownResult, myTeamsResult, leaderboardResult] = await Promise.allSettled([
       api.get(`/teams/${props.teamCode}/my-assignment/`),
       api.get(`/teams/${props.teamCode}/countdown/`),
-      api.get("/chat/rooms/"),
       api.get("/teams/mine/"),
       api.get(`/teams/${props.teamCode}/leaderboard/`),
+      loadRooms(),
     ]);
 
     if (assignmentResult.status === "fulfilled") {
@@ -122,9 +150,6 @@ async function loadTeamHome() {
       countdown.value = countdownResult.value.data;
     } else if (myTeamsResult.status === "fulfilled") {
       countdown.value = (myTeamsResult.value.data.teams || []).find((item) => item.code === props.teamCode)?.countdown || null;
-    }
-    if (roomResult.status === "fulfilled") {
-      rooms.value = (roomResult.value.data.rooms || []).filter((room) => room.team_code === props.teamCode);
     }
     if (leaderboardResult.status === "fulfilled") {
       leaderboard.value = leaderboardResult.value.data;
@@ -138,12 +163,16 @@ async function loadTeamHome() {
 
 onMounted(() => {
   loadTeamHome();
+  window.addEventListener("realtime-chat-rooms-changed", loadRooms);
   countdownTimer = window.setInterval(() => {
     now.value = Date.now();
   }, 60_000);
 });
 
-onUnmounted(() => window.clearInterval(countdownTimer));
+onUnmounted(() => {
+  window.clearInterval(countdownTimer);
+  window.removeEventListener("realtime-chat-rooms-changed", loadRooms);
+});
 </script>
 
 <template>
@@ -153,9 +182,52 @@ onUnmounted(() => window.clearInterval(countdownTimer));
       <h1 class="mt-1 text-2xl font-extrabold text-slate-800">팀 대시보드</h1>
     </div>
 
-    <p v-if="isLoading && !team" class="py-16 text-center text-sm text-slate-500">팀 정보를 불러오고 있어요...</p>
+    <p v-if="isLoading && !assignment" class="py-16 text-center text-sm text-slate-500">팀 정보를 불러오고 있어요...</p>
 
     <div v-else-if="team" class="mt-6 space-y-4">
+      <div v-if="assignment?.is_claimed === false" class="rounded-3xl bg-white p-5 text-center shadow-sm ring-1 ring-slate-100">
+        <img :src="waitingImage" alt="기다리는 마니" class="mx-auto w-28" />
+        <h2 class="mt-1 text-lg font-extrabold text-slate-800">아직 본인 확인 전이에요</h2>
+        <p class="mt-2 text-sm leading-6 text-slate-500">이름을 확인하면 내가 챙겨줄 사람과 채팅방이 열려요.</p>
+        <RouterLink
+          :to="{ name: 'participant-claim', params: { teamCode } }"
+          class="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-amber-950"
+        >
+          내 이름 확인하기
+        </RouterLink>
+      </div>
+
+      <section v-else-if="isClaimed" aria-labelledby="team-chat-title" class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <h2 id="team-chat-title" class="text-lg font-extrabold text-slate-800">이 팀의 익명 채팅</h2>
+          <img :src="messagingImage" alt="" class="h-10 w-10 object-contain" />
+        </div>
+        <p v-if="roomError" class="mb-2 text-sm text-rose-800" role="alert">
+          {{ roomError }} <button type="button" class="font-bold underline" @click="loadRooms">다시 시도</button>
+        </p>
+        <div v-if="orderedRooms.length" class="grid gap-2">
+          <RouterLink
+            v-for="room in orderedRooms"
+            :key="room.room_id"
+            :to="{ name: 'chat-room', params: { roomId: room.room_id } }"
+            class="flex min-h-14 items-center justify-between gap-3 rounded-2xl px-4 py-3"
+            :class="room.relationship_label === '내가 챙겨줄 사람' ? 'bg-amber-50 hover:bg-amber-100' : 'bg-sky-50 hover:bg-sky-100'"
+          >
+            <span class="min-w-0 break-words">
+              <span class="block text-sm font-extrabold text-slate-800">{{ room.relationship_label }}</span>
+              <span v-if="counterpartDisplayName(room)" class="block text-sm text-slate-700">{{ counterpartDisplayName(room) }}</span>
+              <span v-if="!room.counterpart_claimed" class="block text-xs text-slate-600">상대방의 본인 확인을 기다리고 있어요</span>
+            </span>
+            <span v-if="room.unread_count" class="shrink-0 rounded-full bg-rose-700 px-2 py-1 text-xs font-bold text-white">안 읽음 {{ room.unread_count }}</span>
+            <span v-else class="shrink-0 text-slate-600" aria-hidden="true">→</span>
+          </RouterLink>
+        </div>
+        <p v-else-if="!roomError" class="text-sm text-slate-600">연결된 채팅방이 없어요.</p>
+      </section>
+      <p v-else class="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
+        본인 확인 상태를 불러오지 못했어요. <button type="button" class="font-bold underline" @click="loadTeamHome">다시 시도</button>
+      </p>
+
       <div class="overflow-hidden rounded-3xl bg-gradient-to-br from-amber-400 to-orange-400 p-5 text-amber-950 shadow-sm">
         <div class="flex items-center justify-between gap-3">
           <div>
@@ -172,7 +244,7 @@ onUnmounted(() => window.clearInterval(countdownTimer));
       >
         <span>
           <span class="block text-xl font-extrabold text-slate-800">팀 랭킹 보기</span>
-          <span class="mt-1 block text-sm font-bold text-violet-600">{{ leaderboard?.my_rank ?? 0 }}위/{{ leaderboard?.my_score ?? 0 }}점</span>
+          <span v-if="hasPersonalRank" class="mt-1 block text-sm font-bold text-violet-700">최근 집계 {{ leaderboard.my_rank }}위 · 현재 {{ leaderboard.my_score }}점</span>
         </span>
         <span class="text-xl text-violet-600" aria-hidden="true">→</span>
       </RouterLink>
@@ -193,57 +265,6 @@ onUnmounted(() => window.clearInterval(countdownTimer));
             {{ rule }}
           </li>
         </ol>
-      </div>
-
-      <div v-if="assignment?.is_claimed === false" class="rounded-3xl bg-white p-5 text-center shadow-sm ring-1 ring-slate-100">
-        <img :src="waitingImage" alt="기다리는 마니" class="mx-auto w-28" />
-        <h2 class="mt-1 text-lg font-extrabold text-slate-800">아직 본인 확인 전이에요</h2>
-        <p class="mt-2 text-sm leading-6 text-slate-500">이름을 확인하면 내가 챙겨줄 사람과 채팅방이 열려요.</p>
-        <RouterLink
-          :to="{ name: 'participant-claim', params: { teamCode } }"
-          class="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-amber-950"
-        >
-          내 이름 확인하기
-        </RouterLink>
-      </div>
-
-      <div class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
-        <div class="flex items-center justify-between gap-3">
-          <div>
-            <p class="text-sm font-bold text-sky-600">이 팀의 익명 채팅</p>
-            <h2 class="mt-1 text-lg font-extrabold text-slate-800">마니또에게 메시지 보내기</h2>
-          </div>
-          <img :src="messagingImage" alt="메시지를 보내는 마니" class="h-16 w-16 object-contain" />
-        </div>
-
-        <div v-if="isClaimed" class="mt-4 grid gap-3">
-          <RouterLink
-            v-if="caredForRoom"
-            :to="{ name: 'chat-room', params: { roomId: caredForRoom.room_id } }"
-            class="flex items-center justify-between rounded-2xl bg-amber-50 px-4 py-4 transition hover:bg-amber-100"
-          >
-            <span>
-              <span class="block text-sm font-extrabold text-slate-800">{{ assignment.assigned_to.display_name }} 님과의 채팅</span>
-              <span class="mt-1 block text-xs text-slate-500">{{ caredForRoom.counterpart_claimed ? "지금 메시지를 보내 보세요" : "상대방의 본인 확인을 기다리고 있어요" }}</span>
-            </span>
-            <span class="text-xl text-amber-600" aria-hidden="true">→</span>
-          </RouterLink>
-          <p v-else class="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-500">채팅방을 준비하고 있어요.</p>
-
-          <RouterLink
-            v-if="caringForMeRoom"
-            :to="{ name: 'chat-room', params: { roomId: caringForMeRoom.room_id } }"
-            class="flex items-center justify-between rounded-2xl bg-sky-50 px-4 py-4 transition hover:bg-sky-100"
-          >
-            <span>
-              <span class="block text-sm font-extrabold text-slate-800">나를 챙겨주는 마니또와의 채팅</span>
-              <span class="mt-1 block text-xs text-slate-500">{{ caringForMeRoom.counterpart_claimed ? "도착한 마음을 확인해 보세요" : "상대방의 본인 확인을 기다리고 있어요" }}</span>
-            </span>
-            <span class="text-xl text-sky-600" aria-hidden="true">→</span>
-          </RouterLink>
-          <p v-else class="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-500">나를 챙겨줄 마니또의 채팅방을 준비하고 있어요.</p>
-        </div>
-        <p v-else class="mt-4 rounded-2xl bg-slate-50 px-4 py-4 text-sm leading-6 text-slate-500">본인 확인을 마치면 두 개의 익명 채팅방으로 바로 이동할 수 있어요.</p>
       </div>
     </div>
 

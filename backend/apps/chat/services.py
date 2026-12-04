@@ -15,6 +15,7 @@ from apps.accounts.push import send_web_push, send_web_push_async
 from apps.accounts.models import User
 from apps.accounts.services import KakaoAPIError, refresh_kakao_access_token
 from apps.realtime.events import publish_user_events_on_commit
+from apps.teams.leaderboard_services import results_released
 from apps.teams.models import Participant, Team
 
 from .models import ChatProfile, FeedbackMessage, FeedbackMessageAttachment, FeedbackThread, Message, MessageAttachment, Notification
@@ -202,7 +203,10 @@ def is_chat_available(team):
     return (
         team.status == Team.Status.ENDED
         and team.ended_at is not None
-        and team.ended_at + timedelta(days=CHAT_RETENTION_DAYS) > timezone.now()
+        and (
+            not settings.ENDED_TEAM_AUTO_DELETE_ENABLED
+            or team.ended_at + timedelta(days=CHAT_RETENTION_DAYS) > timezone.now()
+        )
     )
 
 
@@ -297,6 +301,21 @@ def mark_feedback_thread_as_read(*, thread, user):
     }
 
 
+def room_identity(room, counterpart_profile):
+    is_outbound = room.me.assigned_to_id == room.counterpart.id
+    released = results_released(room.team)
+    return {
+        "results_released": released,
+        "relationship_label": "내가 챙겨줄 사람" if is_outbound else "나를 챙겨주는 마니또",
+        "counterpart_name": room.counterpart.display_name if is_outbound or released else None,
+        "counterpart_claimed": room.counterpart.claimed_by_id is not None,
+        "counterpart_nickname": (
+            counterpart_profile.nickname if counterpart_profile and counterpart_profile.nickname
+            else get_anonymous_nickname(room.counterpart)
+        ),
+    }
+
+
 def list_chat_rooms(user):
     """사용자가 Claim한 모든 참여자에서 인접한 마니또 채팅방을 구성한다."""
     my_participants = (
@@ -308,20 +327,12 @@ def list_chat_rooms(user):
     for me in my_participants:
         if not is_chat_available(me.team):
             continue
-        are_results_released = (
-            me.team.status == Team.Status.ENDED
-            and me.team.reveal_status in {
-                Team.RevealStatus.AUTO_RELEASED,
-                Team.RevealStatus.MANUAL_RELEASED,
-            }
-        )
-        counterparts = []
-        if me.assigned_to_id:
-            counterparts.append((me.assigned_to, "내가 챙겨줄 사람"))
-        counterparts.extend((participant, "나를 챙겨주는 마니또") for participant in me.assigned_from.all())
+        counterparts = [me.assigned_to] if me.assigned_to_id else []
+        counterparts.extend(me.assigned_from.all())
 
-        for counterpart, relationship_label in counterparts:
-            room_id = make_room_id(me.id, counterpart.id)
+        for counterpart in counterparts:
+            room = ChatRoom(team=me.team, me=me, counterpart=counterpart)
+            room_id = room.room_id
             if room_id in rooms:
                 continue
             profile = ChatProfile.objects.filter(owner=counterpart, counterpart=me).first()
@@ -345,16 +356,7 @@ def list_chat_rooms(user):
             rooms[room_id] = {
                 "room_id": room_id,
                 "team_code": me.team.code,
-                "relationship_label": relationship_label,
-                "counterpart_name": (
-                    counterpart.display_name
-                    if relationship_label == "내가 챙겨줄 사람" or are_results_released
-                    else None
-                ),
-                "counterpart_claimed": counterpart.claimed_by_id is not None,
-                "counterpart_nickname": (
-                    profile.nickname if profile and profile.nickname else get_anonymous_nickname(counterpart)
-                ),
+                **room_identity(room, profile),
                 "counterpart_profile_image_url": profile.image.url if profile and profile.image else None,
                 "counterpart_avatar_key": profile.avatar_key if profile else "default",
                 "latest_message_preview": latest_message_preview,

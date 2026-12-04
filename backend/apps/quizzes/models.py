@@ -150,3 +150,25 @@ class QuizItem(models.Model):
                 name="quiz_evaluation_score_between_1_and_5",
             ),
         ]
+
+
+class ManitoGuessQuiz(models.Model):
+    team = models.OneToOneField(Team, on_delete=models.CASCADE, related_name="manito_guess_quiz")
+    created_at = models.DateTimeField(auto_now_add=True)
+    graded_at = models.DateTimeField(null=True, blank=True)
+    rewarded_at = models.DateTimeField(null=True, blank=True)
+
+
+class ManitoGuessAnswer(models.Model):
+    quiz = models.ForeignKey(ManitoGuessQuiz, on_delete=models.CASCADE, related_name="answers")
+    participant = models.ForeignKey(Participant, on_delete=models.CASCADE, related_name="manito_guess_answers")
+    manito = models.ForeignKey(Participant, on_delete=models.CASCADE, related_name="received_manito_guesses")
+    answer = models.TextField(blank=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    is_correct = models.BooleanField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["participant_id"]
+        constraints = [
+            models.UniqueConstraint(fields=["quiz", "participant"], name="unique_manito_guess_participant"),
+        ]

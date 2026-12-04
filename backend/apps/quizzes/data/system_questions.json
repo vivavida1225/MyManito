@@ -1,0 +1,408 @@
+{
+  "metadata": {
+    "category_count": 1,
+    "question_count": 50
+  },
+  "questions": [
+    {
+      "stable_id": "SYSTEM_001",
+      "original_number": 1,
+      "category": "미분류",
+      "body": "둘 중 하나를 선택해야 한다면? (폰 배터리 5%인데 충전기 없음 vs 무선이어폰 배터리 0%라 강제 명상)",
+      "is_active": true,
+      "display_order": 1
+    },
+    {
+      "stable_id": "SYSTEM_002",
+      "original_number": 2,
+      "category": "미분류",
+      "body": "둘 중 하나를 선택해야 한다면? (여름에 에어컨 없이 롱패딩 입기 vs 겨울에 난방 없이 반팔 입기)",
+      "is_active": true,
+      "display_order": 2
+    },
+    {
+      "stable_id": "SYSTEM_003",
+      "original_number": 3,
+      "category": "미분류",
+      "body": "둘 중 하나를 선택해야 한다면? (소속 단톡방에 내 흑역사 짤 잘못 올리기 vs 전남친/전여친 인스타 3년 전 사진에 '좋아요' 누르기)",
+      "is_active": true,
+      "display_order": 3
+    },
+    {
+      "stable_id": "SYSTEM_004",
+      "original_number": 4,
+      "category": "미분류",
+      "body": "둘 중 하나를 선택해야 한다면? (평생 밀가루 끊기 vs 평생 고기 끊기)",
+      "is_active": true,
+      "display_order": 4
+    },
+    {
+      "stable_id": "SYSTEM_005",
+      "original_number": 5,
+      "category": "미분류",
+      "body": "팀 프로젝트/업무 중 더 킹받는 상황은? (내 말에 항상 \"근데~\"로 반박하는 사람 vs \"아 진짜?\"만 반복하는 영혼 없는 사람)",
+      "is_active": true,
+      "display_order": 5
+    },
+    {
+      "stable_id": "SYSTEM_006",
+      "original_number": 6,
+      "category": "미분류",
+      "body": "둘 중 하나를 선택해야 한다면? (말 안 통하는 꼰대들만 있는 3시간 묵언수행 회식 vs 쉴 틈 없이 떠드는 투머치토커와 1:1 3시간 식사)",
+      "is_active": true,
+      "display_order": 6
+    },
+    {
+      "stable_id": "SYSTEM_007",
+      "original_number": 7,
+      "category": "미분류",
+      "body": "더 고통스러운 주말은? (3일 내내 집 밖으로 한 발자국도 못 나가기 vs 3일 내내 아침부터 밤까지 밖에서 사람 만나기)",
+      "is_active": true,
+      "display_order": 7
+    },
+    {
+      "stable_id": "SYSTEM_008",
+      "original_number": 8,
+      "category": "미분류",
+      "body": " 내가 더 선호하는 여행 스타일은? (발길 닿는 대로 무계획 생존 여행 vs 분 단위로 쪼개진 엑셀 계획표 여행)",
+      "is_active": true,
+      "display_order": 8
+    },
+    {
+      "stable_id": "SYSTEM_009",
+      "original_number": 9,
+      "category": "미분류",
+      "body": " 100억 받기 조건이 있다면? (평생 스마트폰/인터넷 금지 vs 평생 사람 안 만나고 산속에서 혼자 살기)",
+      "is_active": true,
+      "display_order": 9
+    },
+    {
+      "stable_id": "SYSTEM_010",
+      "original_number": 10,
+      "category": "미분류",
+      "body": "탕수육을 먹을 때 나의 확고한 철학은? (찍먹 vs 부먹 vs 처먹)",
+      "is_active": true,
+      "display_order": 10
+    },
+    {
+      "stable_id": "SYSTEM_011",
+      "original_number": 11,
+      "category": "미분류",
+      "body": "잠들기 직전 더 빡치는 상황은? (모기 소리가 귓가에 맴도는데 불 켜면 안 보임 vs 윗집에서 밤 12시에 리코더 붐)",
+      "is_active": true,
+      "display_order": 11
+    },
+    {
+      "stable_id": "SYSTEM_012",
+      "original_number": 12,
+      "category": "미분류",
+      "body": "내가 제일 좋아하는 야식 메뉴는?",
+      "is_active": true,
+      "display_order": 12
+    },
+    {
+      "stable_id": "SYSTEM_013",
+      "original_number": 13,
+      "category": "미분류",
+      "body": "카톡 알림이 떴을 때 나의 본능은? (숫자 1 안 없어지게 알림창으로 훔쳐보기 vs 바로 들어가서 칼답하기)",
+      "is_active": true,
+      "display_order": 13
+    },
+    {
+      "stable_id": "SYSTEM_014",
+      "original_number": 14,
+      "category": "미분류",
+      "body": "붕어빵을 먹을 때 나는 어디부터 먹는가? (머리 vs 꼬리 vs 지느러미 등)",
+      "is_active": true,
+      "display_order": 14
+    },
+    {
+      "stable_id": "SYSTEM_015",
+      "original_number": 15,
+      "category": "미분류",
+      "body": "로또 3등(약 150만 원)에 당첨됐다. 당장 내일 나를 위해 지를 물건은?",
+      "is_active": true,
+      "display_order": 15
+    },
+    {
+      "stable_id": "SYSTEM_016",
+      "original_number": 16,
+      "category": "미분류",
+      "body": "갑자기 내일 하루의 꿀 같은 자유시간이 생겼다. 가장 먼저 갈 곳은?",
+      "is_active": true,
+      "display_order": 16
+    },
+    {
+      "stable_id": "SYSTEM_017",
+      "original_number": 17,
+      "category": "미분류",
+      "body": "내 유튜브 알고리즘에 가장 많이 뜨는 쇼츠/영상 주제 3가지는?",
+      "is_active": true,
+      "display_order": 17
+    },
+    {
+      "stable_id": "SYSTEM_018",
+      "original_number": 18,
+      "category": "미분류",
+      "body": "배달 음식을 시킬 때, 내가 가장 중요하게 보는 기준은? (리뷰 수 vs 별점 vs 배달 팁 vs 최소주문금액)",
+      "is_active": true,
+      "display_order": 18
+    },
+    {
+      "stable_id": "SYSTEM_019",
+      "original_number": 19,
+      "category": "미분류",
+      "body": "스마트폰 배터리가 몇 퍼센트일 때부터 심리적 불안감을 느끼는가?",
+      "is_active": true,
+      "display_order": 19
+    },
+    {
+      "stable_id": "SYSTEM_020",
+      "original_number": 20,
+      "category": "미분류",
+      "body": "잠이 안 올 때 내가 주로 하는 뻘짓은? (양 세기 vs ASMR 듣기 vs 폰 하다가 밤새기)",
+      "is_active": true,
+      "display_order": 20
+    },
+    {
+      "stable_id": "SYSTEM_021",
+      "original_number": 21,
+      "category": "미분류",
+      "body": "내가 가장 좋아하는 계절과 그 계절이 되면 꼭 해야 하는 나만의 의식은?",
+      "is_active": true,
+      "display_order": 21
+    },
+    {
+      "stable_id": "SYSTEM_022",
+      "original_number": 22,
+      "category": "미분류",
+      "body": "나만의 스트레스 해소용 '길티 플레저(남몰래 즐기는 취미나 음식)'가 있다면?",
+      "is_active": true,
+      "display_order": 22
+    },
+    {
+      "stable_id": "SYSTEM_023",
+      "original_number": 23,
+      "category": "미분류",
+      "body": "엄청나게 피곤한 날, 씻지도 않고 침대에 누워 가장 먼저 켜는 어플은?",
+      "is_active": true,
+      "display_order": 23
+    },
+    {
+      "stable_id": "SYSTEM_024",
+      "original_number": 24,
+      "category": "미분류",
+      "body": "친하지 않은 사람과 단둘이 엘리베이터에 탔다. 나의 행동은? (폰 보는 척하기 vs 날씨 얘기 꺼내기)",
+      "is_active": true,
+      "display_order": 24
+    },
+    {
+      "stable_id": "SYSTEM_025",
+      "original_number": 25,
+      "category": "미분류",
+      "body": "회식이나 단체 모임에서 내가 가장 먼저 집에 가고 싶어지는 순간은 언제인가?",
+      "is_active": true,
+      "display_order": 25
+    },
+    {
+      "stable_id": "SYSTEM_026",
+      "original_number": 26,
+      "category": "미분류",
+      "body": "누군가 나에게 선 넘는 농담을 했을 때 나의 대처법은? (정색하기 vs 웃어넘기고 뒤에서 욕하기)",
+      "is_active": true,
+      "display_order": 26
+    },
+    {
+      "stable_id": "SYSTEM_027",
+      "original_number": 27,
+      "category": "미분류",
+      "body": "회사나 학교에서 점심 메뉴를 고를 때 나의 스탠스는? (\"아무거나\" 파 vs 메뉴 적극 제시 파)",
+      "is_active": true,
+      "display_order": 27
+    },
+    {
+      "stable_id": "SYSTEM_028",
+      "original_number": 28,
+      "category": "미분류",
+      "body": "누군가 나에게 칭찬을 해줄 때, 들으면 가장 기분 좋은 말은? (예: \"너 진짜 센스 있다\")",
+      "is_active": true,
+      "display_order": 28
+    },
+    {
+      "stable_id": "SYSTEM_029",
+      "original_number": 29,
+      "category": "미분류",
+      "body": "약속 시간에 내가 늦었을 때 주로 쓰는 변명거리나 대처법은?",
+      "is_active": true,
+      "display_order": 29
+    },
+    {
+      "stable_id": "SYSTEM_030",
+      "original_number": 30,
+      "category": "미분류",
+      "body": "카톡 '안읽씹'과 '읽씹' 중 내가 더 자주 하는 것은?",
+      "is_active": true,
+      "display_order": 30
+    },
+    {
+      "stable_id": "SYSTEM_031",
+      "original_number": 31,
+      "category": "미분류",
+      "body": "이 질문을 보고 있을 마니또에게 날리는 뻔뻔한 경고(또는 응원)의 한 마디는?",
+      "is_active": true,
+      "display_order": 31
+    },
+    {
+      "stable_id": "SYSTEM_032",
+      "original_number": 32,
+      "category": "미분류",
+      "body": "마니또가 내 정답을 못 맞춰서 1점을 줬을 때, 내가 마니또에게 해주고 싶은 말은?",
+      "is_active": true,
+      "display_order": 32
+    },
+    {
+      "stable_id": "SYSTEM_033",
+      "original_number": 33,
+      "category": "미분류",
+      "body": "마니또가 이번 문제에서 5점 만점을 받기 위해 뇌물을 준다면, 내가 넘어갈 만한 뇌물은?",
+      "is_active": true,
+      "display_order": 33
+    },
+    {
+      "stable_id": "SYSTEM_034",
+      "original_number": 34,
+      "category": "미분류",
+      "body": "내 얼굴이나 성격에서 가장 매력적이라고 생각하는 포인트 하나를 뻔뻔하게 자랑해 본다면?",
+      "is_active": true,
+      "display_order": 34
+    },
+    {
+      "stable_id": "SYSTEM_035",
+      "original_number": 35,
+      "category": "미분류",
+      "body": "내가 마니또라면, '나' 같은 타겟을 배정받았을 때 들었을 솔직한 생각은? (예: \"아 개꿀 ㅋ\" vs \"망했다\")",
+      "is_active": true,
+      "display_order": 35
+    },
+    {
+      "stable_id": "SYSTEM_036",
+      "original_number": 36,
+      "category": "미분류",
+      "body": "지금 이 순간, 내 마니또는 내 정답을 맞추기 위해 무엇을 하고 있을까? (마니또의 행동 궁예해 보기)",
+      "is_active": true,
+      "display_order": 36
+    },
+    {
+      "stable_id": "SYSTEM_037",
+      "original_number": 37,
+      "category": "미분류",
+      "body": "이벤트 마지막 날, 마니또가 정체를 밝혔을 때 나의 리액션은 어떨까? (안아주기 vs 멱살 잡기 등)",
+      "is_active": true,
+      "display_order": 37
+    },
+    {
+      "stable_id": "SYSTEM_038",
+      "original_number": 38,
+      "category": "미분류",
+      "body": "마니또와 내가 짱친이 될 수 있을 것 같은 공통점 하나를 예상해 본다면?",
+      "is_active": true,
+      "display_order": 38
+    },
+    {
+      "stable_id": "SYSTEM_039",
+      "original_number": 39,
+      "category": "미분류",
+      "body": "솔직히 '나'라는 사람, 마니또 입장에서 파악하기 난이도가 상, 중, 하 중 어느 정도일까?",
+      "is_active": true,
+      "display_order": 39
+    },
+    {
+      "stable_id": "SYSTEM_040",
+      "original_number": 40,
+      "category": "미분류",
+      "body": "마니또가 이번 문제에서 5점 만점을 받으려면, 답변에 반드시 포함해야 할 '필수어' 하나를 지정한다면? (예: 답변 끝에 '멍' 붙이기)",
+      "is_active": true,
+      "display_order": 40
+    },
+    {
+      "stable_id": "SYSTEM_041",
+      "original_number": 41,
+      "category": "미분류",
+      "body": "바퀴벌레(말 통함, 월세 반반 부담)와 동거하기 vs 매일 밤 모기 5마리랑 방에서 자기.",
+      "is_active": true,
+      "display_order": 41
+    },
+    {
+      "stable_id": "SYSTEM_042",
+      "original_number": 42,
+      "category": "미분류",
+      "body": "10년 전의 나에게 딱 5초 동안 전화를 걸 수 있다면, 가장 다급하게 외칠 한 마디는?",
+      "is_active": true,
+      "display_order": 42
+    },
+    {
+      "stable_id": "SYSTEM_043",
+      "original_number": 43,
+      "category": "미분류",
+      "body": "눈앞에 버튼이 있다. 누르면 내가 제일 싫어하는 사람이 대머리가 되지만 나도 한 달 동안 탈모가 온다. 누른다 vs 만다?",
+      "is_active": true,
+      "display_order": 43
+    },
+    {
+      "stable_id": "SYSTEM_044",
+      "original_number": 44,
+      "category": "미분류",
+      "body": "출퇴근(등하교) 길에 내 이어폰에서 주로 흘러나오는 소리는?",
+      "is_active": true,
+      "display_order": 44
+    },
+    {
+      "stable_id": "SYSTEM_045",
+      "original_number": 45,
+      "category": "미분류",
+      "body": "오후 3시, 극도로 피곤하고 당이 떨어진다. 지금 내 입에 당장 넣고 싶은 간식은? ",
+      "is_active": true,
+      "display_order": 45
+    },
+    {
+      "stable_id": "SYSTEM_046",
+      "original_number": 46,
+      "category": "미분류",
+      "body": "내 책상 위(또는 PC 바탕화면) 상태를 가장 잘 표현하는 말은? (먼지 하나 없는 칼각 정리정돈 vs 어수선해 보이지만 내 눈엔 다 보이는 창조적 혼돈)",
+      "is_active": true,
+      "display_order": 46
+    },
+    {
+      "stable_id": "SYSTEM_047",
+      "original_number": 47,
+      "category": "미분류",
+      "body": "이번 주말에 잡혀 있던 유일한 약속이 상대방 사정으로 갑자기 취소되었다. 이때 나의 속마음은? (집에서 뒹굴어야지~ vs 당장 만날 수 있는 다른 사람을 찾는다)",
+      "is_active": true,
+      "display_order": 47
+    },
+    {
+      "stable_id": "SYSTEM_048",
+      "original_number": 48,
+      "category": "미분류",
+      "body": "눈앞에 버튼이 있다. 누르면 내가 제일 싫어하는 사람은 평생 와이파이가 1칸만 터지지만, 내 스마트폰 배터리는 평생 최대 충전량이 80%로 제한된다. 누른다 vs 만다?",
+      "is_active": true,
+      "display_order": 48
+    },
+    {
+      "stable_id": "SYSTEM_049",
+      "original_number": 49,
+      "category": "미분류",
+      "body": "카페에서 음료를 잘못 주문해서 남기지 않고 다 마셔야 한다면? (인상이 절로 찌푸려질 정도로 쓴 에스프레소급 아메리카노 마시기 vs 한 입 먹자마자 물을 들이켜야 하는 극강의 단맛 음료 마시기)",
+      "is_active": true,
+      "display_order": 49
+    },
+    {
+      "stable_id": "SYSTEM_050",
+      "original_number": 50,
+      "category": "미분류",
+      "body": "둘 중 하나를 선택해야 한다면? (환승이별 vs 잠수이별)",
+      "is_active": true,
+      "display_order": 50
+    }
+  ]
+}

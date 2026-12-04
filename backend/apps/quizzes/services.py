@@ -1,5 +1,6 @@
 import random
 from datetime import datetime, time, timedelta
+from urllib.parse import quote
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
@@ -13,7 +14,7 @@ from apps.chat.models import Notification
 from apps.realtime.events import publish_user_events_on_commit
 from apps.teams.models import Participant, ScoreEvent, Team
 
-from .models import QuizItem, QuizRound, SystemQuizQuestion, TeamQuizSettings
+from .models import ManitoGuessAnswer, QuizItem, QuizRound, SystemQuizQuestion, TeamQuizSettings
 
 
 class QuizError(Exception):
@@ -92,7 +93,20 @@ def publish_quiz_changed(team):
     publish_user_events_on_commit(_quiz_recipient_ids(team), "quiz.changed", team_code=team.code)
 
 
-def create_quiz_notification(*, recipient_id, team, kind, title, body, dedupe_key, path, round_id=None):
+def create_quiz_notification(*, recipient_id, team, kind, title, body, dedupe_key, path=None, round_id=None):
+    section = {
+        Notification.Kind.QUIZ_REFERENCE_OPEN: "reference",
+        Notification.Kind.QUIZ_SOLVE_OPEN: "solve",
+        Notification.Kind.QUIZ_EVALUATION_OPEN: "evaluation",
+        Notification.Kind.QUIZ_ROUND_CANCELLED: "cancelled",
+    }.get(kind)
+    team_path = f"/teams/{quote(team.code, safe='')}"
+    if section and round_id is not None:
+        path = f"{team_path}/quiz?round={round_id}#{section}"
+    elif kind == Notification.Kind.MANITO_GUESS_OPEN:
+        path = f"{team_path}/quiz#manito-guess"
+    elif path is None:
+        path = f"{team_path}/quiz" if section else f"{team_path}/admin/quiz"
     notification, created = Notification.objects.get_or_create(
         dedupe_key=dedupe_key,
         defaults={
@@ -167,7 +181,6 @@ def notify_all_claimed_if_ready(team):
         title="비밀 퀴즈를 시작할 수 있어요",
         body="모든 참여자가 본인 확인을 마쳤습니다. 관리자 설정에서 퀴즈 모드를 켜 주세요.",
         dedupe_key=f"quiz:ready:{locked_team.id}:{locked_team.owner_id}",
-        path=f"/teams/{locked_team.code}/admin/quiz",
     )
     return True
 
@@ -261,7 +274,6 @@ def create_due_round(team_id, now=None):
                 title="비밀 퀴즈 질문을 모두 사용했어요",
                 body="새 공통 질문을 등록한 뒤 퀴즈 모드를 다시 켜 주세요.",
                 dedupe_key=f"quiz:pool-exhausted:{team.id}:{int(starts_at.timestamp())}",
-                path=f"/teams/{team.code}/admin/quiz",
             )
             publish_quiz_changed(team)
             return None
@@ -319,7 +331,6 @@ def create_due_round(team_id, now=None):
             title="새 비밀 퀴즈가 시작됐어요",
             body="나에 관한 기준 답안을 입력하고 확정해 주세요.",
             dedupe_key=f"quiz:{round_obj.id}:reference:{author.claimed_by_id}",
-            path=f"/teams/{team.code}/quiz",
             round_id=round_obj.id,
         )
     if round_obj.collision_decision == QuizRound.CollisionDecision.PENDING:
@@ -330,7 +341,6 @@ def create_due_round(team_id, now=None):
             title="퀴즈 일정과 종료 예정일이 겹쳐요",
             body="입력기간이 끝나기 전에 이번 회차의 진행 여부를 결정해 주세요.",
             dedupe_key=f"quiz:{round_obj.id}:collision:{team.owner_id}",
-            path=f"/teams/{team.code}/admin/quiz",
             round_id=round_obj.id,
         )
     publish_quiz_changed(team)
@@ -420,7 +430,6 @@ def _cancel_round(round_obj, reason, now):
             title="이번 비밀 퀴즈 회차가 취소됐어요",
             body="취소된 회차에는 점수나 보상, 감점이 적용되지 않습니다.",
             dedupe_key=f"quiz:{round_obj.id}:cancelled:{recipient_id}",
-            path=f"/teams/{round_obj.team.code}/quiz",
             round_id=round_obj.id,
         )
     _mark_round_notifications_read(round_obj, "reference")
@@ -467,7 +476,6 @@ def process_round(round_id, now=None):
                 title="풀 수 있는 비밀 퀴즈가 열렸어요",
                 body="내가 챙겨주는 사람에 관한 답안을 임시 저장해 주세요.",
                 dedupe_key=f"quiz:{round_obj.id}:solve:{item.solver.claimed_by_id}",
-                path=f"/teams/{round_obj.team.code}/quiz",
                 round_id=round_obj.id,
             )
         round_obj.reference_processed_at = now
@@ -495,7 +503,6 @@ def process_round(round_id, now=None):
                 title="비밀 퀴즈 풀이 마감이 하루 남았어요",
                 body="아직 저장된 답안이 없습니다. 마감 전에 비밀 퀴즈를 풀어 주세요.",
                 dedupe_key=f"quiz:{round_obj.id}:solve:reminder-24h:{item.solver.claimed_by_id}",
-                path=f"/teams/{round_obj.team.code}/quiz",
                 round_id=round_obj.id,
             )
             item.solve_reminder_sent_at = now
@@ -525,7 +532,6 @@ def process_round(round_id, now=None):
                     title="마니또의 답안을 평가해 주세요",
                     body="나를 챙기는 마니또가 제출한 답안을 1점부터 5점까지 평가해 주세요.",
                     dedupe_key=f"quiz:{round_obj.id}:evaluation:{item.author.claimed_by_id}",
-                    path=f"/teams/{round_obj.team.code}/quiz",
                     round_id=round_obj.id,
                 )
         round_obj.solve_processed_at = now
@@ -873,7 +879,6 @@ def remind_pending_quiz_participants(team, round_id, now=None):
             title=title,
             body=body,
             dedupe_key=f"quiz:{round_obj.id}:{action}:manual:{batch_id}:{recipient_id}",
-            path=f"/teams/{locked_team.code}/quiz",
             round_id=round_obj.id,
         )
         reminded_count += int(created)
@@ -900,6 +905,7 @@ def participant_quiz_payload(team, user, now=None):
             if item:
                 reference_task = {
                     "item_id": item.id,
+                    "round_id": round_obj.id,
                     "round_sequence": round_obj.sequence,
                     "phase": _round_phase(round_obj, now),
                     "decision_pending": round_obj.collision_decision == QuizRound.CollisionDecision.PENDING,
@@ -917,11 +923,13 @@ def participant_quiz_payload(team, user, now=None):
             if item:
                 solve_task = {
                     "item_id": item.id,
+                    "round_id": round_obj.id,
                     "round_sequence": round_obj.sequence,
                     "question_kind": item.question_kind,
                     "question": item.question_snapshot,
                     "target_name": item.author.display_name,
                     "draft": item.solution_draft,
+                    "saved_at": item.solution_draft_saved_at,
                     "ends_at": round_obj.solve_ends_at,
                 }
         if round_obj.solve_ends_at <= now < round_obj.evaluation_ends_at:
@@ -934,6 +942,7 @@ def participant_quiz_payload(team, user, now=None):
             if item:
                 evaluation_task = {
                     "item_id": item.id,
+                    "round_id": round_obj.id,
                     "round_sequence": round_obj.sequence,
                     "question": item.question_snapshot,
                     "reference_answer": item.reference_answer,
@@ -1050,6 +1059,37 @@ def admin_quiz_payload(team, now=None):
     }
 
 
+def pending_inbox_quiz_tasks(user, now=None):
+    now = now or timezone.now()
+    active = QuizItem.objects.filter(
+        round__team__status=Team.Status.ACTIVE, round__status=QuizRound.Status.ACTIVE, settled_at__isnull=True,
+    )
+    phases = (
+        ("reference", active.filter(
+            author__claimed_by=user, reference_confirmed_at__isnull=True,
+            round__starts_at__lte=now, round__reference_ends_at__gt=now,
+        )),
+        ("solve", active.filter(
+            solver__claimed_by=user, reference_confirmed_at__isnull=False, solution_draft_saved_at__isnull=True,
+            round__reference_ends_at__lte=now, round__solve_ends_at__gt=now,
+        ).exclude(round__collision_decision=QuizRound.CollisionDecision.PENDING)),
+        ("evaluation", active.filter(
+            author__claimed_by=user, solution_submitted_at__isnull=False, evaluation_score__isnull=True,
+            round__solve_ends_at__lte=now, round__evaluation_ends_at__gt=now,
+        )),
+    )
+    tasks = [
+        {"team_code": code, "round_id": round_id, "round_sequence": sequence, "task": phase}
+        for phase, items in phases
+        for code, round_id, sequence in items.values_list("round__team__code", "round_id", "round__sequence")
+    ]
+    for code in ManitoGuessAnswer.objects.filter(
+        participant__claimed_by=user, quiz__team__status=Team.Status.ACTIVE, submitted_at__isnull=True,
+    ).values_list("quiz__team__code", flat=True):
+        tasks.append({"team_code": code, "round_id": None, "round_sequence": None, "task": "manito-guess"})
+    return tasks
+
+
 def has_pending_reference_answer(user, now=None):
     now = now or timezone.now()
     return QuizItem.objects.filter(
@@ -1100,7 +1140,6 @@ def prepare_planned_end_change(team, planned_end_date, confirmed=False, now=None
                     title="퀴즈 일정과 종료 예정일이 겹쳐요",
                     body="입력기간이 끝나기 전에 이번 회차의 진행 여부를 결정해 주세요.",
                     dedupe_key=f"quiz:{round_obj.id}:collision:{team.owner_id}",
-                    path=f"/teams/{team.code}/admin/quiz",
                     round_id=round_obj.id,
                 )
             elif not collides and round_obj.collision_decision == QuizRound.CollisionDecision.PENDING:

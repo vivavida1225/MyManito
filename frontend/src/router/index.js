@@ -4,7 +4,6 @@ import { pinia } from "../stores";
 import api from "../api";
 import { useAuthStore } from "../stores/auth";
 
-const REDIRECT_PATH_KEY = "redirectPath";
 let serviceAccessRecorded = false;
 
 const router = createRouter({
@@ -88,9 +87,7 @@ const router = createRouter({
     {
       path: "/teams/:teamCode/assignment",
       name: "assignment-result",
-      component: () => import("../views/AssignmentResultView.vue"),
-      meta: { requiresAuth: true },
-      props: true,
+      redirect: (to) => ({ name: "team-home", params: to.params }),
     },
     {
       path: "/chat",
@@ -153,9 +150,9 @@ router.beforeEach(async (to) => {
   }
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
-    localStorage.setItem(REDIRECT_PATH_KEY, to.fullPath);
     return {
       name: "home",
+      query: { redirect: to.fullPath },
     };
   }
 

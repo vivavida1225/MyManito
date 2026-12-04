@@ -3,7 +3,6 @@ import { computed, onMounted, ref } from "vue";
 
 import api from "../api";
 import introducingImage from "../assets/mani_introducing_only.webp";
-import runningManiImage from "../assets/mani_running_card.webp";
 import thinkingImage from "../assets/mani_thinking.webp";
 import waitingImage from "../assets/mani_waiting.webp";
 import TeamDashboardCard from "../components/TeamDashboardCard.vue";
@@ -16,12 +15,6 @@ const hasLoaded = ref(false);
 const errorMessage = ref("");
 
 const activeTeams = computed(() => teams.value.filter((team) => team.status === "ACTIVE"));
-const managedTeams = computed(() => teams.value.filter((team) => (
-  team.is_owner && (
-    team.status === "ACTIVE"
-    || (team.status === "ENDED" && team.reveal_mode === "ADMIN" && team.reveal_status === "MANUAL_PENDING")
-  )
-)));
 const endedTeams = computed(() => teams.value.filter((team) => team.status === "ENDED"));
 
 async function loadTeams() {
@@ -37,14 +30,6 @@ async function loadTeams() {
     isLoading.value = false;
     hasLoaded.value = true;
   }
-}
-
-function teamDestination(team) {
-  if (team.status === "ENDED" && team.result_status === "RESULT_AVAILABLE") {
-    return { name: "team-reveal", params: { teamCode: team.code } };
-  }
-
-  return { name: "team-home", params: { teamCode: team.code } };
 }
 
 onMounted(loadTeams);
@@ -103,65 +88,17 @@ onMounted(loadTeams);
         </div>
       </div>
 
-      <div v-if="managedTeams.length" class="mt-8">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-xs font-bold text-violet-500">내가 만든 팀 관리</p>
-            <h2 class="mt-1 text-base font-bold text-slate-800">관리자 팀 현황 조회</h2>
-          </div>
-          <span class="rounded-full bg-violet-100 px-2 py-1 text-xs font-bold text-violet-700">{{ managedTeams.length }}개</span>
-        </div>
-        <p class="mt-2 text-sm leading-5 text-slate-500">참여 현황 확인, 오매칭 연결 해제, D-Day 설정과 게임 종료를 관리하세요.</p>
-        <div class="mt-3 space-y-3">
-          <RouterLink
-            v-for="team in managedTeams"
-            :key="team.code"
-            :to="{ name: 'team-admin-dashboard', params: { teamCode: team.code } }"
-            class="block rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-4 shadow-sm transition hover:border-violet-300 focus:outline-none focus:ring-4 focus:ring-violet-100"
-          >
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <p class="text-xs font-semibold text-violet-600">관리자 · 팀 코드 {{ team.code }}</p>
-                <p class="mt-1 font-bold text-slate-800">{{ team.status === 'ACTIVE' ? '팀 현황 관리하기' : '결과 공개 확인이 필요해요' }}</p>
-              </div>
-              <span class="rounded-full bg-white px-2 py-1 text-xs font-bold text-violet-700 shadow-sm ring-1 ring-violet-100">
-                {{ team.status === 'ACTIVE' ? (team.countdown?.remaining || "종료일 미설정") : "공개 대기" }}
-              </span>
-            </div>
-            <div class="mt-4 flex items-center justify-between text-sm font-bold text-violet-700">
-              <span>{{ team.status === 'ACTIVE' ? (team.unread_count ? `새 메시지 ${team.unread_count}건` : "관리자 설정 열기") : "모든 결과 확인 완료" }}</span>
-              <span aria-hidden="true">→</span>
-            </div>
-          </RouterLink>
-        </div>
-      </div>
-
       <div v-if="endedTeams.length" class="mt-8">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-bold text-slate-800">종료된 팀</h2>
-          <span class="text-xs font-medium text-slate-400">결과와 채팅은 종료 후 7일간 보관돼요</span>
+          <span class="text-xs font-medium text-slate-400">{{ endedTeams[0]?.ended_team_auto_delete_enabled === true ? "결과와 채팅은 종료 후 7일간 보관돼요" : "결과와 채팅은 기한 없이 보관돼요" }}</span>
         </div>
         <div class="mt-3 space-y-3">
-          <RouterLink
+          <TeamDashboardCard
             v-for="team in endedTeams"
             :key="team.code"
-            :to="teamDestination(team)"
-            class="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-          >
-            <div class="flex items-center justify-between gap-3">
-              <div>
-                <p class="text-xs font-semibold text-slate-400">팀 코드 · {{ team.code }}</p>
-                <p class="mt-1 font-bold text-slate-700">{{ team.result_status === "RESULT_AVAILABLE" ? "마니또 결과를 확인해 보세요" : "관리자의 확인을 기다려 주세요" }}</p>
-              </div>
-              <img
-                v-if="team.result_status === 'RESULT_AVAILABLE'"
-                :src="runningManiImage"
-                alt="선물을 들고 달리는 마니"
-                class="h-11 w-11 object-contain"
-              />
-              <span v-else class="text-lg" aria-hidden="true">⏳</span>
-            </div>
-          </RouterLink>
+            :team="team"
+          />
         </div>
       </div>
     </template>

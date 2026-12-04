@@ -11,6 +11,7 @@ import runningCardImage from "../assets/mani_running_card.webp";
 import thinkingImage from "../assets/mani_thinking.webp";
 import waitingImage from "../assets/mani_waiting.webp";
 import { DEFAULT_PROFILE_OPTIONS } from "../assets/profiles";
+import { counterpartDisplayName, showParticipantNameNotice } from "../chatRoomDisplay";
 import ProfileSetupModal from "../components/ProfileSetupModal.vue";
 import { useRealtimeStore } from "../stores/realtime";
 
@@ -48,6 +49,16 @@ const likeNextAvailableAt = ref(null);
 const isProfileRequired = computed(
   () => !props.isFeedback && Boolean(chatProfile.value) && !chatProfile.value.my_profile?.nickname,
 );
+const canCompose = computed(() => Boolean(roomInfo.value && (props.isFeedback ||
+  (roomInfo.value.counterpart_claimed && chatProfile.value?.my_profile?.nickname))));
+const previousPath = router.options.history.state.back;
+const hasAppBack = typeof previousPath === "string" && previousPath.startsWith("/") &&
+  !previousPath.startsWith("//") && router.resolve(previousPath).meta.requiresAuth === true;
+
+function leaveRoom() {
+  if (hasAppBack) router.back();
+  else router.replace({ name: "chat-list" });
+}
 let previousBodyOverflow = "";
 const emoticons = [
   ...DEFAULT_PROFILE_OPTIONS,
@@ -170,6 +181,12 @@ async function loadProfile() {
 function openSettings() {
   profileError.value = "";
   showProfileSetup.value = true;
+}
+
+function retryRoomLoad() {
+  errorMessage.value = "";
+  if (!roomInfo.value) loadMessages();
+  if (!chatProfile.value && !props.isFeedback) loadProfile();
 }
 
 function likeCooldownLabel() {
@@ -297,7 +314,7 @@ async function postMessage({ messageContent = "", image = null, imageName = "", 
 }
 
 async function sendMessage() {
-  if (isCompressing.value) {
+  if (!canCompose.value || isSending.value || isCompressing.value) {
     return;
   }
 
@@ -466,17 +483,14 @@ function handleConnectionClosed() {
     .forEach((message) => markMessageFailed(message.id));
 }
 
-onMounted(async () => {
+onMounted(() => {
   previousBodyOverflow = document.body.style.overflow;
   document.body.style.overflow = "hidden";
-  const initialLoads = [loadMessages()];
-  if (!props.isFeedback) {
-    initialLoads.push(loadProfile());
-  }
-  await Promise.all(initialLoads);
   window.addEventListener("realtime-chat-message", handleRealtimeMessage);
   window.addEventListener("realtime-chat-message-failed", handleRealtimeFailure);
   window.addEventListener("realtime-connection-closed", handleConnectionClosed);
+  loadMessages();
+  if (!props.isFeedback) loadProfile();
 });
 
 onUnmounted(() => {
@@ -490,12 +504,16 @@ onUnmounted(() => {
 <template>
   <section class="flex h-[calc(100dvh-4rem)] flex-col overflow-hidden bg-[#f5f1ea]">
     <header class="shrink-0 flex items-center gap-3 border-b border-amber-100 bg-white px-4 py-3">
-      <button type="button" class="rounded-lg p-1 text-slate-600" aria-label="채팅 목록으로 돌아가기" @click="router.back()">
+      <button type="button" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600" :aria-label="hasAppBack ? '뒤로' : '채팅 목록으로 돌아가기'" :title="hasAppBack ? '뒤로' : '채팅 목록으로 돌아가기'" @click="leaveRoom">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
       </button>
-      <div>
-        <h1 class="font-bold text-slate-800">{{ roomInfo?.title || (isFeedback ? "개발자에게 피드백" : "익명 마니또 채팅") }}</h1>
-        <p v-if="roomInfo" class="text-xs text-slate-400">{{ isFeedback ? roomInfo.subtitle : `팀 코드 ${roomInfo.team_code}` }}</p>
+      <div class="min-w-0 flex-1 break-words">
+        <h1 class="font-bold text-slate-800">{{ isFeedback ? (roomInfo?.title || "개발자에게 피드백") : (roomInfo?.relationship_label || "채팅방") }}</h1>
+        <p v-if="isFeedback && roomInfo" class="text-xs text-slate-600">{{ roomInfo.subtitle }}</p>
+        <template v-else-if="roomInfo">
+          <p v-if="counterpartDisplayName(roomInfo)" class="text-sm font-semibold text-slate-700">{{ counterpartDisplayName(roomInfo) }}</p>
+          <p class="text-xs text-slate-600">팀 {{ roomInfo.team_code }}</p>
+        </template>
       </div>
       <div v-if="!isFeedback" class="ml-auto flex items-center gap-2">
         <button
@@ -527,9 +545,14 @@ onUnmounted(() => {
         v-if="!isFeedback && roomInfo?.team_status === 'ENDED'"
         class="rounded-xl bg-amber-100 px-3 py-2 text-center text-xs leading-5 text-amber-900"
       >
-        게임은 종료되었지만, 이 채팅방은 종료 후 7일간 유지돼요. 7일 뒤 채팅 내역과 함께 사라집니다.
+        <template v-if="roomInfo.ended_team_auto_delete_enabled === true">게임은 종료되었지만, 이 채팅방은 종료 후 7일간 유지돼요. 7일 뒤 채팅 내역과 함께 사라집니다.</template>
+        <template v-else>게임은 종료되었지만, 채팅방과 대화는 기한 없이 보관돼요. 사진은 종료 7일 후 삭제됩니다.</template>
       </p>
-      <p v-if="!messages.length && !isFetching" class="pt-8 text-center text-sm text-slate-500">
+      <p v-if="!isFeedback && roomInfo && !roomInfo.counterpart_claimed" class="pt-8 text-center text-sm text-slate-600">
+        상대방이 이름을 확인하면 메시지를 보낼 수 있어요.
+        <button type="button" class="font-bold underline" :disabled="isFetching" @click="loadMessages">상태 다시 확인</button>
+      </p>
+      <p v-else-if="!messages.length && roomInfo && !isFetching" class="pt-8 text-center text-sm text-slate-500">
         첫 메시지를 보내 보세요.
       </p>
       <div
@@ -586,9 +609,17 @@ onUnmounted(() => {
     </div>
 
     <form class="shrink-0 border-t border-slate-200 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]" @submit.prevent="sendMessage">
-      <p v-if="errorMessage" class="mb-2 text-xs text-red-600">{{ errorMessage }}</p>
+      <p v-if="!isFeedback && chatProfile?.my_profile?.nickname" class="mb-2 break-words text-xs text-slate-600">
+        이 방의 내 별명 · {{ chatProfile.my_profile.nickname }}
+        <span v-if="showParticipantNameNotice(roomInfo)" class="block">상대의 채팅 목록에는 내 참가 이름도 함께 보여요.</span>
+      </p>
+      <p v-if="errorMessage" class="mb-2 text-xs text-red-600" role="alert">
+        {{ errorMessage }}
+        <button v-if="!isFetching && (!roomInfo || (!isFeedback && !chatProfile))" type="button" class="font-bold underline" @click="retryRoomLoad">다시 시도</button>
+      </p>
       <p v-if="isCompressing" class="mb-2 text-xs text-slate-500">이미지를 압축하고 있어요...</p>
       <div id="chat-emoticon-picker" v-if="isEmoticonPickerOpen" class="mb-3 rounded-2xl border border-amber-100 bg-amber-50 p-3 shadow-sm">
+        <p class="mb-2 text-xs font-bold text-amber-900">이모티콘을 누르면 바로 전송돼요.</p>
         <div class="grid max-h-52 grid-cols-6 gap-2 overflow-y-auto pr-1">
           <button
             v-for="emoticon in emoticons"
@@ -596,7 +627,7 @@ onUnmounted(() => {
             type="button"
             class="aspect-square rounded-xl bg-white p-1 shadow-sm transition hover:bg-amber-100 disabled:opacity-50"
             :aria-label="`${emoticon.label} 이모티콘 보내기`"
-            :disabled="isSending || isCompressing"
+            :disabled="!canCompose || isSending || isCompressing"
             @click="sendEmoticon(emoticon)"
           >
             <img :src="emoticon.image" :alt="emoticon.label" class="h-full w-full object-contain" />
@@ -610,13 +641,13 @@ onUnmounted(() => {
           class="sr-only"
           id="chat-image-input"
           type="file"
-          :disabled="isSending || isCompressing"
+          :disabled="!canCompose || isSending || isCompressing"
           @change="selectImage"
         />
         <label
           for="chat-image-input"
           class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-amber-50"
-          :class="isSending || isCompressing ? 'pointer-events-none opacity-50' : ''"
+          :class="!canCompose || isSending || isCompressing ? 'pointer-events-none opacity-50' : ''"
           aria-label="이미지 첨부"
           title="이미지 첨부"
         >
@@ -629,7 +660,7 @@ onUnmounted(() => {
           aria-controls="chat-emoticon-picker"
           aria-label="이모티콘 선택"
           title="이모티콘 선택"
-          :disabled="isSending || isCompressing"
+          :disabled="!canCompose || isSending || isCompressing"
           @click="isEmoticonPickerOpen = !isEmoticonPickerOpen"
         >
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 14s1.2 2 4 2 4-2 4-2" /><path d="M9 9h.01M15 9h.01" stroke-linecap="round" /></svg>
@@ -640,13 +671,15 @@ onUnmounted(() => {
           enterkeyhint="enter"
           class="max-h-32 min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
           style="field-sizing: content"
-          :placeholder="isFeedback ? '개발자에게 의견을 남겨 주세요.' : ''"
+          :disabled="!canCompose"
+          aria-label="메시지"
+          :placeholder="isFeedback ? '개발자에게 의견을 남겨 주세요.' : '메시지 입력'"
           @keydown="handleContentKeydown"
         />
         <button
           type="submit"
           class="rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-amber-950 disabled:opacity-50"
-          :disabled="isSending || isCompressing"
+          :disabled="!canCompose || isSending || isCompressing"
         >
           {{ isCompressing ? "압축 중..." : isSending ? "전송 중..." : "전송" }}
         </button>
@@ -655,7 +688,8 @@ onUnmounted(() => {
     </form>
 
     <ProfileSetupModal
-      v-if="!isFeedback && showProfileSetup"
+      v-if="!isFeedback && roomInfo && showProfileSetup"
+      :room="roomInfo"
       :initial-profile="chatProfile?.my_profile"
       :is-saving="isSavingProfile"
       :error-message="profileError"

@@ -2,8 +2,10 @@
 import { ref, watch } from "vue";
 
 import { DEFAULT_PROFILE_OPTIONS } from "../assets/profiles/index.js";
+import { counterpartDisplayName, showParticipantNameNotice } from "../chatRoomDisplay";
 
 const props = defineProps({
+  room: { type: Object, required: true },
   initialProfile: {
     type: Object,
     default: () => ({}),
@@ -58,9 +60,13 @@ watch(() => props.initialProfile, syncProfile, { immediate: true, deep: true });
     aria-modal="true"
     aria-labelledby="profile-setup-title"
   >
-    <form class="mx-auto w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl" @submit.prevent="submit">
+    <form class="mx-auto max-h-full w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl" @submit.prevent="submit">
+      <p class="text-sm font-semibold text-slate-600">{{ room.relationship_label }}<template v-if="counterpartDisplayName(room)"> · {{ counterpartDisplayName(room) }}</template></p>
       <h2 id="profile-setup-title" class="mt-1 text-xl font-extrabold text-slate-800">익명 프로필 설정</h2>
-      <p class="mt-2 text-sm leading-6 text-slate-500">상대방에게만 보이는 닉네임과 사진이에요.</p>
+      <p class="mt-2 text-sm leading-6 text-slate-600">
+        이 방의 상대에게 보이는 닉네임과 사진이에요.
+        <span v-if="showParticipantNameNotice(room)">상대의 채팅 목록에는 내 참가 이름도 함께 보여요.</span>
+      </p>
 
       <label class="mt-5 block">
         <span class="text-sm font-bold text-slate-700">익명 닉네임</span>

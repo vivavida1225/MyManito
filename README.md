@@ -28,7 +28,7 @@ MyManito는 이 문제를 해결하기 위해 만들었습니다.
 - 팀별 익명 닉네임·프로필 설정, 기본 마니·클로디 프로필 제공
 - 팀별 게임 전용 프로필과 리더보드: 채팅·좋아요·서비스 접속 활동을 서버에서 점수화하고, 3시간마다 정각에 순위를 갱신
 - 상위 3명 포디움과 4~123위 목록, 결과 공개 뒤 실제 이름·최종 점수 공개
-- 게임 종료 후 결과 공개, 폭죽 효과, 종료 데이터 7일 보존 후 자동 정리
+- 게임 종료 후 결과 공개, 폭죽 효과, 종료 데이터 자동 삭제 설정(기본 OFF)
 
 ## 사용자 흐름
 
@@ -129,7 +129,7 @@ WebSocket은 수신 전용이다. 메시지 전송, 읽음 처리 등 데이터 
 - 결과가 공개되면 최종 순위, 실제 이름, 게임 별명과 최종 점수를 함께 확인할 수 있습니다.
 - 관리자도 게임 진행 중에는 자신의 배정 외 다른 참가자의 매칭 정보를 볼 수 없습니다.
 - 진행 중 팀에서 읽은 지 24시간이 지난 이미지 첨부 파일은 자동으로 정리됩니다.
-- 종료된 팀의 결과, 채팅, 이미지 데이터는 7일 동안 보존한 뒤 자동으로 영구 삭제됩니다.
+- 종료된 팀의 결과와 채팅은 기본적으로 기한 없이 보관합니다. `ENDED_TEAM_AUTO_DELETE_ENABLED=true`이면 종료 7일 후 팀과 관련 데이터를 자동 삭제하며, 사진은 설정과 관계없이 종료 7일 후 삭제합니다.
 - 카카오톡 알림은 발신자를 특정하지 않는 문구와 채팅방 딥링크를 사용합니다.
 
 ## 시작하기
@@ -163,7 +163,7 @@ Copy-Item frontend/.env.example frontend/.env
 | `frontend/.env` | `VITE_FIREBASE_*`, `VITE_FIREBASE_VAPID_KEY` | Android Chrome FCM용 Firebase 웹 공개 설정과 VAPID 공개 키 |
 | `frontend/.env` | `VITE_IOS_WEB_PUSH_VAPID_PUBLIC_KEY` | iOS VAPID 비공개 키와 쌍인 공개 키 |
 
-카카오 개발자 콘솔에서 `talk_message` 동의 항목과 등록된 Redirect URI를 함께 설정해야 메시지 알림을 받을 수 있습니다.
+첫 로그인은 프로필과 이메일 권한을 요청합니다. 사용자가 알림 설정에서 카카오톡 알림을 켜면 `talk_message`를 추가로 요청합니다. 카카오 개발자 콘솔에서 이 항목의 동의 단계를 **이용 중 동의**로 설정하고 Redirect URI를 등록해 주세요. [카카오 동의 단계 안내](https://developers.kakao.com/docs/ko/kakaologin/utilize)
 
 ### 기기 푸시 알림 설정 (Android · iPhone/iPad)
 
@@ -203,6 +203,25 @@ docker compose up -d --build
 - PostgreSQL 호스트 포트는 로컬 개발용 `127.0.0.1:5432`에만 바인딩되며 외부에는 공개되지 않음
 
 Synology 역방향 프록시는 `https://mymanito.wara.synology.me`에서 `http://localhost:8080`으로 연결하고 WebSocket 업그레이드를 활성화하세요. 외부 브라우저는 `wss://mymanito.wara.synology.me/ws/realtime/`에 연결됩니다.
+
+### Windows에서 운영 NAS 배포
+
+프로젝트 루트의 **[deploy-nas.cmd](deploy-nas.cmd)** 를 더블클릭하면 현재 작업 폴더의 앱 코드를 운영 NAS에 배포합니다. 대상은 `taek00@192.168.0.200:1517`의 `/volume2/docker/mymanito`입니다. PC에는 Python 3, Git과 Windows OpenSSH가 필요하고, NAS에는 Python 3, SSH 홈 디렉터리 및 실행 중인 기존 Compose 프로젝트가 필요합니다.
+
+| 실행 방법 | 동작 |
+| --- | --- |
+| `deploy-nas.cmd` 더블클릭 | 처음에는 전용 SSH 키를 만들고 DSM 관리자 인증을 거쳐 등록한 뒤 바로 배포합니다. 등록이 중단되어 NAS가 기존 키를 거부하면 같은 키로 등록을 이어갑니다. 등록된 키로는 암호 입력 없이 배포합니다. |
+| `.\deploy-nas.cmd --setup` | 앱 배포 없이 키와 NAS 도우미를 설치하고 접속을 검사합니다. 첫 등록을 중단했거나 도우미를 업데이트할 때도 사용합니다. |
+| `.\deploy-nas.cmd --check` | 등록된 키로 로그인해 운영 Compose 프로젝트와 PostgreSQL·Redis 상태를 확인합니다. |
+| `.\deploy-nas.cmd --diagnose-key` | 키 등록 뒤 인증이 거절되면 DSM 암호로 접속해 SSH 설정, 등록 경로와 권한을 조회합니다. |
+| `.\deploy-nas.cmd --dry-run` | NAS에 접속하지 않고 PC에서 배포 파일 구성과 크기를 확인합니다. |
+
+**최초 인증**은 열린 콘솔에서 진행합니다. 첫 SSH 접속이면 호스트 키 지문을 확인하고, 요청될 때 DSM 계정 암호를 입력하세요. 등록 과정에서 SSH와 `sudo`가 각각 인증을 요청할 수 있습니다. 암호 없이 사용하는 전용 개인 키는 이 Windows 계정의 `%USERPROFILE%\.ssh\id_ed25519_mymanito_deploy`에 보관합니다. NAS에는 공개 키만 등록하고, 이 키로 실행할 수 있는 SSH 명령을 `check`와 `deploy`로 제한합니다. 이 PC의 배포 권한을 회수하려면 NAS 계정의 `~/.ssh/authorized_keys`에서 해당 `mymanito-deploy` 키 행을 삭제하세요.
+
+- 저장한 미커밋 수정과 Git에서 무시하지 않는 새 앱 소스도 배포됩니다. `backend/apps`, `frontend/src`, `frontend/public` 등 관리 대상은 PC의 내용으로 교체하므로 삭제한 소스도 반영됩니다. 운영 Compose 설정, 프런트·백엔드 `.env`, DB·미디어·정적 파일은 NAS의 것을 사용합니다.
+- NAS에서 먼저 PostgreSQL 덤프를 만들고 `pg_restore --list`로 읽을 수 있는지 검사합니다. 덤프와 이전 소스는 프로젝트의 `.deploy-backups/<배포번호>/`에 누적됩니다.
+- 백엔드와 프런트엔드 이미지를 빌드한 뒤 두 컨테이너를 교체합니다. 이때 백엔드가 기존 시작 명령으로 마이그레이션을 수행합니다. NAS 로컬 웹 포트에서 첫 페이지가 HTTP 200, 인증이 필요한 API가 401을 반환해야 완료로 표시합니다.
+- 빌드가 실패하면 이전 소스와 이미지 태그를 복구합니다. **컨테이너 교체를 시작한 뒤 실패하면** 이미 적용된 마이그레이션이 있을 수 있어 자동 복원하지 않습니다. 콘솔의 백업 경로와 NAS의 `docker compose logs --tail=100 backend frontend`에서 실패 지점을 확인하세요.
 
 ### 서비스 JWT 서명 키 교체
 
@@ -289,3 +308,14 @@ npm run build
 
 - [기획 명세서](docs/명세서.md)
 - [서비스 플로우 PDF](docs/my-manito-service-flow.pdf)
+
+### 종료된 팀의 자동 삭제 설정
+
+`backend/.env`의 `ENDED_TEAM_AUTO_DELETE_ENABLED`로 종료된 팀의 자동 삭제를 제어합니다. 기본값은 `false`입니다.
+
+- `false`: 팀·참가자·채팅 본문·퀴즈·점수·결과를 기간 제한 없이 보관하고, 종료 7일 후에도 채팅방에 접근할 수 있습니다.
+- `true`: 기존 정책대로 종료 후 7일이 지난 팀과 관련 데이터를 삭제합니다. 다시 켜면 이미 7일이 지난 팀도 다음 정리 작업의 대상이 됩니다.
+- 사진 삭제는 이 설정과 독립적입니다. 진행 중인 팀은 읽은 지 24시간 후, 종료된 팀은 종료 7일 후 사진만 삭제합니다.
+- 앱 알림은 기존대로 생성 후 7일이 지나면 삭제합니다. 사진과 알림 정리를 실행하려면 `SCHEDULER_ENABLED=true`를 유지해야 합니다.
+
+코드 배포 후 환경 변수만 변경할 때는 `docker compose up -d --force-recreate backend`로 백엔드 컨테이너를 재생성합니다. 로컬 개발은 `backend/.env.local`에서 설정하고 백엔드를 재시작합니다.

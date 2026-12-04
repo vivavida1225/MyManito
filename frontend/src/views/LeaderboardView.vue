@@ -12,10 +12,8 @@ const leaderboard = ref(null);
 const errorMessage = ref("");
 const isLoading = ref(false);
 
-const updatedLabel = computed(() => {
-  if (!leaderboard.value?.updated_at) return "";
-  return new Intl.DateTimeFormat("ko-KR", { dateStyle: "short", timeStyle: "short" }).format(new Date(leaderboard.value.updated_at));
-});
+const dateTime = new Intl.DateTimeFormat("ko-KR", { dateStyle: "short", timeStyle: "short" });
+const myEntry = computed(() => leaderboard.value?.entries.find((entry) => entry.is_me));
 const podiumEntries = computed(() => {
   const entries = leaderboard.value?.entries || [];
   return [
@@ -62,7 +60,13 @@ onMounted(loadLeaderboard);
       <section class="overflow-hidden rounded-[2rem] bg-violet-100 shadow-sm ring-1 ring-violet-100">
         <div class="bg-violet-600 px-4 pb-8 pt-5 text-center text-white">
           <p class="mx-auto inline-flex rounded-full bg-white px-6 py-2 text-lg font-extrabold text-violet-700 shadow-sm">LEADERBOARD</p>
-          <p class="mt-3 text-xs font-medium text-violet-100">마지막 갱신 {{ updatedLabel }} · 3시간마다 정각 갱신</p>
+          <p v-if="myEntry" class="mt-4 text-lg font-bold">
+            내 {{ leaderboard.results_released ? "최종" : "현재" }} 점수 {{ leaderboard.my_score }}점 · {{ leaderboard.my_rank }}위
+          </p>
+          <p class="mt-3 text-xs font-medium leading-5 text-violet-100">
+            {{ leaderboard.results_released ? "최종 순위 집계" : "최근 순위 집계" }} {{ dateTime.format(new Date(leaderboard.updated_at)) }}
+            <template v-if="!leaderboard.results_released && leaderboard.next_update_at"><br />다음 순위 집계 {{ dateTime.format(new Date(leaderboard.next_update_at)) }} · 3시간마다</template>
+          </p>
 
           <div class="mt-5 flex min-h-48 items-end justify-center gap-2">
             <article
@@ -89,7 +93,7 @@ onMounted(loadLeaderboard);
                     <circle cx="16" cy="6" r="1.8" fill="#fff7d6" />
                   </svg>
                 </div>
-                <p class="mt-2 flex min-h-8 w-full items-center justify-center overflow-hidden text-center text-xs font-extrabold leading-4 break-keep" :title="podium.entry.name">{{ podium.entry.name }}</p>
+                <p class="mt-2 min-h-8 w-full break-words text-center text-xs font-extrabold leading-4">{{ podium.entry.name }}</p>
                 <p v-if="leaderboard.results_released" class="mt-0.5 w-full truncate text-xs text-slate-500">{{ podium.entry.game_nickname }}</p>
                 <p v-if="leaderboard.results_released" class="mt-1 text-sm font-extrabold text-violet-700">{{ podium.entry.score }}점</p>
                 <p v-if="leaderboard.results_released" class="mt-1 text-[11px] font-bold text-violet-600">퀴즈 {{ quizRateLabel(podium.entry.quiz_score_rate) }}</p>
@@ -103,7 +107,7 @@ onMounted(loadLeaderboard);
 
         <div class="space-y-3 px-4 pb-5 pt-7">
           <p class="text-center text-sm font-bold text-violet-800">
-            {{ leaderboard.results_released ? "결과가 공개되어 최종 점수와 실제 이름을 함께 보여드려요." : "정확한 점수는 공개하지 않으며, 게임용 별명과 프로필로만 표시돼요." }}
+            {{ leaderboard.results_released ? "결과가 공개되어 최종 점수와 실제 이름을 함께 보여드려요." : "결과 공개 전에는 다른 참가자의 게임 별명과 순위만 보여요." }}
           </p>
           <article
             v-for="entry in remainingEntries"

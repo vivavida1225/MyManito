@@ -417,6 +417,7 @@ class TeamEndView(APIView):
                 "status": ended_team.status,
                 "reveal_mode": ended_team.reveal_mode,
                 "reveal_status": ended_team.reveal_status,
+                "claim_status": "CLAIMED" if ended_team.participants.filter(claimed_by=request.user).exists() else "UNCLAIMED",
             }
         )
 
@@ -467,8 +468,11 @@ class TeamResultView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
+        from apps.quizzes.guess_services import manito_guess_results
+
         return Response(
             {
+                "manito_guesses": manito_guess_results(team),
                 "i_cared_for": me.assigned_to.display_name,
                 "cared_for_me": cared_for_me.display_name,
             }
